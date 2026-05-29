@@ -26,12 +26,12 @@ public class BoxShape {
     @Column(nullable = false)
     @NotNull
     @Positive
-    private Integer rows;
+    private Integer rowCount;
 
     @Column(nullable = false)
     @NotNull
     @Positive
-    private Integer columns;
+    private Integer columnCount;
 
     //  Osnovica
     @Column(nullable = false)
