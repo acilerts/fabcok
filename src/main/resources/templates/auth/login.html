@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Prijava - Fabcok</title>
+</head>
+<body>
+<h1>Dobrodošli u Fabcok 🍫</h1>
+<h2>Prijava</h2>
+
+<!-- Poruke o uspešnoj registraciji / odjavi -->
+<div th:if="${param.registered}" style="color: green">
+    Registracija uspešna! Možete se prijaviti.
+</div>
+<div th:if="${param.logout}" style="color: green">
+    Uspešno ste se odjavili.
+</div>
+
+<!-- Poruka o grešci pri prijavi -->
+<div th:if="${param.error}" style="color: red">
+    Pogrešno korisničko ime ili lozinka, ili je nalog blokiran.
+</div>
+
+<!--
+    action="/auth/login" - Spring Security automatski obrađuje ovaj POST
+    method="post" - obavezno
+-->
+<form th:action="@{/auth/login}" method="post">
+    <div>
+        <label>Korisničko ime:</label>
+        <input type="text" name="username" required/>
+    </div>
+    <div>
+        <label>Lozinka:</label>
+        <input type="password" name="password" required/>
+    </div>
+    <button type="submit">Prijavi se</button>
+</form>
+
+<p>Nemate nalog? <a th:href="@{/auth/register}">Registrujte se</a></p>
+</body>
+</html>

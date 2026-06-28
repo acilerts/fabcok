@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/springsecurity6">
+<head>
+    <meta charset="UTF-8">
+    <title>Fabcok - Početna</title>
+</head>
+<body>
+<h1>Dobrodošli u Fabcok 🍫</h1>
+
+<!-- Prikazuje se samo prijavljenim korisnicima -->
+<div sec:authorize="isAuthenticated()">
+    <p>Prijavljeni ste kao: <strong sec:authentication="name"></strong></p>
+    <form th:action="@{/auth/logout}" method="post">
+        <button type="submit">Odjavi se</button>
+    </form>
+</div>
+
+<!-- Prikazuje se samo neprijavljenim korisnicima -->
+<div sec:authorize="isAnonymous()">
+    <a th:href="@{/auth/login}">Prijava</a> |
+    <a th:href="@{/auth/register}">Registracija</a>
+</div>
+</body>
+</html>
