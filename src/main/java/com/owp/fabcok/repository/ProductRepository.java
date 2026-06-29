@@ -22,7 +22,10 @@ public interface ProductRepository extends JpaRepository<Product,Long> {
     @Query("SELECT p FROM Product p WHERE (:name IS NULL OR LOWER(p.name) LIKE LOWER(CONCAT('%', :name, '%'))) AND (:categoryId IS NULL OR p.category.id = :categoryId) AND (:factoryName IS NULL OR LOWER(p.factory.name) LIKE LOWER(CONCAT('%', :factoryName, '%'))) AND (:minPrice IS NULL OR p.price >= :minPrice) AND (:maxPrice IS NULL OR p.price <= :maxPrice) AND (:minQuantity IS NULL OR p.stockQuantity >= :minQuantity) AND(:code IS NULL OR p.code = :code)")
     List<Product> searchProducts(@Param("name") String name, @Param("categoryId") Long categoryId, @Param("factoryName") String factoryName, @Param("minPrice") Double minPrice, @Param("maxPrice") Double maxPrice, @Param("minQuantity") Integer minQuantity, @Param("code") String code);
 
+    List<Product> findByCategoryIdAndIdNot(Long categoryId, Long productId);
+
     //  Provera da li postoji kupovina sa ovim proizvodom (zbog brisanja)
     @Query("SELECT COUNT(oi) > 0 FROM OrderItem oi WHERE oi.product.id = :productId")
     boolean existInOrders(@Param("productId") Long productId);
+
 }

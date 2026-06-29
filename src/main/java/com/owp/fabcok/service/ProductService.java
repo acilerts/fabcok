@@ -1,0 +1,64 @@
+package com.owp.fabcok.service;
+
+import com.owp.fabcok.model.Product;
+import com.owp.fabcok.repository.ProductRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+import java.util.Comparator;
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+public class ProductService {
+    private final ProductRepository productRepository;
+
+    public List<Product> getActiveDiscountProducts() {
+        return productRepository.findActiveDiscountProducts();
+    }
+
+    public List<Product> searchProducts(String name, Long categoryId, String factoryName, Double minPrice, Double maxPrice, Integer minQuantity, String code, String sortBy, String sortDir) {
+        List<Product> products = productRepository.searchProducts(name, categoryId, factoryName, minPrice, maxPrice, minQuantity, code);
+
+        Comparator<Product> comparator = switch (sortBy != null ? sortBy : "") {
+            case "name" -> Comparator.comparing(Product::getName);
+            case "price" -> Comparator.comparing(Product::getPrice);
+            case "factory"  -> Comparator.comparing(p -> p.getFactory().getName());
+            case "category"  -> Comparator.comparing(p -> p.getCategory().getName());
+            case "quantity" -> Comparator.comparing(Product::getStockQuantity);
+            default -> Comparator.comparing(Product::getName);
+        };
+
+        if ("desc".equals(sortDir)) {
+            comparator = comparator.reversed();
+        }
+
+        return products.stream().sorted(comparator).toList();
+
+    }
+
+    public Product getById(Long id) {
+        return productRepository.findById(id).orElseThrow(() -> new RuntimeException("Proizvod nije pronadjen"));
+    }
+
+    public List<Product> getSimilarProducts(Long categoryId, Long productId) {
+        return productRepository.findByCategoryIdAndIdNot(categoryId, productId);
+    }
+
+    public double getEffectivePrice(Product product) {
+        if (product.getDiscountPercent() != null
+                && product.getDiscountValidUntil() != null
+                && product.getDiscountValidUntil().isAfter(java.time.LocalDateTime.now())) {
+            return product.getPrice() * (1 - product.getDiscountPercent() / 100);
+        }
+
+        return product.getPrice();
+    }
+
+    public boolean hasActiveDiscount(Product product) {
+        return product.getDiscountPercent() != null
+                && product.getDiscountValidUntil() != null
+                && product.getDiscountValidUntil().isAfter(java.time.LocalDateTime.now());
+    }
+
+}

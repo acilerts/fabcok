@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/springsecurity6">
+<head th:replace="~{layout/base :: head('Detalji proizvoda')}"></head>
+<body>
+<header th:replace="~{layout/base :: header}"></header>
+
+<main>
+  <a th:href="@{/products}" class="btn btn-secondary btn-sm">← Nazad na proizvode</a>
+
+  <div style="display: flex; gap: 2rem; margin-top: 1.5rem; flex-wrap: wrap">
+
+    <!-- Slika -->
+    <div style="flex: 0 0 300px">
+      <img th:if="${product.imagePath != null}"
+           th:src="@{'/images/products/' + ${product.imagePath}}"
+           alt="slika proizvoda"
+           style="width: 100%; border-radius: 8px"/>
+      <img th:unless="${product.imagePath != null}"
+           src="/images/no-image.png"
+           alt="nema slike"
+           style="width: 100%; border-radius: 8px"/>
+    </div>
+
+    <!-- Detalji -->
+    <div style="flex: 1; min-width: 250px">
+      <h1 th:text="${product.name}"></h1>
+
+      <p><strong>Oznaka:</strong> <span th:text="${product.code}"></span></p>
+      <p><strong>Fabrika:</strong> <span th:text="${product.factory.name}"></span></p>
+      <p><strong>Kategorija:</strong> <span th:text="${product.category.name}"></span></p>
+      <p><strong>Na stanju:</strong>
+        <span th:if="${product.stockQuantity > 0}"
+              th:text="${product.stockQuantity} + ' kom'"
+              style="color: green"></span>
+        <span th:unless="${product.stockQuantity > 0}"
+              style="color: red">Rasprodato</span>
+      </p>
+
+      <div style="margin: 1rem 0">
+        <div th:if="${hasDiscount}">
+                    <span class="badge-discount"
+                          th:text="'Akcija -' + ${#numbers.formatDecimal(product.discountPercent, 1, 0)} + '%'"></span>
+          <p>
+                        <span class="product-price-old"
+                              th:text="${#numbers.formatDecimal(product.price, 1, 0)} + ' RSD'"></span>
+            <span class="product-price-discount" style="font-size: 1.5rem"
+                  th:text="${#numbers.formatDecimal(effectivePrice, 1, 0)} + ' RSD'"></span>
+          </p>
+          <p style="color: #888; font-size: 0.85rem">
+            Akcija važi do:
+            <span th:text="${#temporals.format(product.discountValidUntil, 'dd.MM.yyyy')}"></span>
+          </p>
+        </div>
+        <div th:unless="${hasDiscount}">
+                    <span class="product-price" style="font-size: 1.5rem"
+                          th:text="${#numbers.formatDecimal(product.price, 1, 0)} + ' RSD'"></span>
+        </div>
+      </div>
+
+      <p style="margin: 1rem 0; line-height: 1.6"
+         th:text="${product.description}"></p>
+
+      <!-- Akcije -->
+      <div style="display: flex; gap: 0.8rem; flex-wrap: wrap; margin-top: 1rem">
+        <form th:action="@{/cart/add}" method="post"
+              th:if="${product.stockQuantity > 0}">
+          <input type="hidden" name="productId" th:value="${product.id}"/>
+          <div style="display: flex; gap: 0.5rem; align-items: center">
+            <input type="number" name="quantity" value="1"
+                   min="1" th:max="${product.stockQuantity}"
+                   style="width: 70px; padding: 0.4rem"/>
+            <button type="submit" class="btn btn-primary">🛒 Dodaj u korpu</button>
+          </div>
+        </form>
+
+        <form th:action="@{/wishlist/add}" method="post"
+              sec:authorize="hasRole('CUSTOMER')">
+          <input type="hidden" name="productId" th:value="${product.id}"/>
+          <button type="submit" class="btn btn-secondary">♡ Dodaj u listu želja</button>
+        </form>
+
+        <!-- "Traži slične" link -->
+        <a th:href="@{/products(similarTo=${product.id})}"
+           class="btn btn-secondary">🔍 Traži slične</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slični proizvodi -->
+  <div th:if="${!similarProducts.isEmpty()}" style="margin-top: 3rem">
+    <h2>Slični proizvodi</h2>
+    <div class="products-grid">
+      <div class="product-card" th:each="similar : ${similarProducts}">
+        <img th:if="${similar.imagePath != null}"
+             th:src="@{'/images/products/' + ${similar.imagePath}}"
+             alt="slika"/>
+        <img th:unless="${similar.imagePath != null}"
+             src="/images/no-image.png" alt="nema slike"/>
+        <div class="product-card-body">
+          <h3 th:text="${similar.name}"></h3>
+          <p style="color: #888; font-size: 0.9rem"
+             th:text="${similar.factory.name}"></p>
+          <span class="product-price"
+                th:text="${#numbers.formatDecimal(similar.price, 1, 0)} + ' RSD'"></span>
+          <div style="margin-top: 0.5rem">
+            <a th:href="@{/products/{id}(id=${similar.id})}"
+               class="btn btn-secondary btn-sm">Detalji</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{layout/base :: footer}"></footer>
+</body>
+</html>

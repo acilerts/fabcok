@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/springsecurity6">
+<head th:replace="~{layout/base :: head('Proizvodi')}"></head>
+<body>
+<header th:replace="~{layout/base :: header}"></header>
+
+<main>
+    <h1 th:if="${!isSearching}">Proizvodi na akciji 🏷️</h1>
+    <h1 th:if="${isSearching}">Rezultati pretrage</h1>
+
+    <!-- Poruka o sličnim proizvodima -->
+    <div th:if="${similarToProduct}" class="alert alert-info">
+        Prikazani su proizvodi slični proizvodu:
+        <strong th:text="${similarToProduct.name}"></strong>
+        (kategorija: <span th:text="${similarToProduct.category.name}"></span>)
+    </div>
+
+    <!-- ===== FORMA ZA PRETRAGU ===== -->
+    <div class="search-container">
+        <form th:action="@{/products}" method="get">
+            <div class="search-grid">
+
+                <div class="form-group">
+                    <label>Naziv proizvoda:</label>
+                    <input type="text" name="name" th:value="${paramName}"
+                           placeholder="npr. belgijska čokolada"/>
+                </div>
+
+                <div class="form-group">
+                    <label>Kategorija:</label>
+                    <select name="categoryId">
+                        <option value="">-- Sve kategorije --</option>
+                        <option th:each="cat : ${categories}"
+                                th:value="${cat.id}"
+                                th:text="${cat.name}"
+                                th:selected="${cat.id == paramCategoryId}">
+                        </option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Fabrika:</label>
+                    <input type="text" name="factoryName" th:value="${paramFactoryName}"
+                           placeholder="naziv fabrike"/>
+                </div>
+
+                <div class="form-group">
+                    <label>Min. cena (RSD):</label>
+                    <input type="number" name="minPrice" th:value="${paramMinPrice}"
+                           min="0" step="10"/>
+                </div>
+
+                <div class="form-group">
+                    <label>Max. cena (RSD):</label>
+                    <input type="number" name="maxPrice" th:value="${paramMaxPrice}"
+                           min="0" step="10"/>
+                </div>
+
+                <div class="form-group">
+                    <label>Min. količina:</label>
+                    <input type="number" name="minQuantity" th:value="${paramMinQuantity}"
+                           min="1"/>
+                </div>
+
+                <!-- Polje za oznaku - samo za admina -->
+                <div class="form-group" sec:authorize="hasRole('ADMIN')">
+                    <label>Jedinstvena oznaka:</label>
+                    <input type="text" name="code" th:value="${paramCode}"
+                           placeholder="npr. DARK-001"/>
+                </div>
+
+                <div class="form-group">
+                    <label>Sortiraj po:</label>
+                    <select name="sortBy">
+                        <option value="name"     th:selected="${paramSortBy == 'name'}">Nazivu</option>
+                        <option value="price"    th:selected="${paramSortBy == 'price'}">Ceni</option>
+                        <option value="factory"  th:selected="${paramSortBy == 'factory'}">Fabrici</option>
+                        <option value="category" th:selected="${paramSortBy == 'category'}">Kategoriji</option>
+                        <option value="quantity" th:selected="${paramSortBy == 'quantity'}">Količini</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Redosled:</label>
+                    <select name="sortDir">
+                        <option value="asc"  th:selected="${paramSortDir == 'asc'}">Rastuće</option>
+                        <option value="desc" th:selected="${paramSortDir == 'desc'}">Opadajuće</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="search-buttons">
+                <button type="submit" class="btn btn-primary">🔍 Pretraži</button>
+                <a th:href="@{/products}" class="btn btn-secondary">Poništi pretragu</a>
+            </div>
+        </form>
+
+        <!-- Dugme "Traži slične" - samo na detaljnoj stranici ima smisla,
+             ovde ga stavljamo kao primer ako korisnik unese ID -->
+    </div>
+
+    <!-- Admin dugme za akcije -->
+    <div sec:authorize="hasRole('ADMIN')" style="margin: 1rem 0">
+        <a th:href="@{/admin/actions}" class="btn btn-secondary">⚡ Upravljaj akcijama</a>
+    </div>
+
+    <!-- ===== PRIKAZ PROIZVODA ===== -->
+    <div th:if="${products.isEmpty()}" class="alert alert-info">
+        Nisu pronađeni proizvodi koji odgovaraju pretrazi.
+    </div>
+
+    <div class="products-grid" th:unless="${products.isEmpty()}">
+        <div class="product-card" th:each="product : ${products}">
+
+            <!-- Oznaka akcije -->
+            <div style="position: relative">
+                <img th:if="${product.imagePath != null}"
+                     th:src="@{'/images/products/' + ${product.imagePath}}"
+                     alt="slika proizvoda"/>
+                <img th:unless="${product.imagePath != null}"
+                     src="/images/no-image.png"
+                     alt="nema slike"/>
+                <span th:if="${product.discountPercent != null and product.discountValidUntil != null and product.discountValidUntil.isAfter(T(java.time.LocalDateTime).now())}"
+                      class="badge-discount"
+                      style="position:absolute; top:8px; right:8px"
+                      th:text="'-' + ${#numbers.formatDecimal(product.discountPercent, 1, 0)} + '%'">
+                </span>
+            </div>
+
+            <div class="product-card-body">
+                <h3 th:text="${product.name}"></h3>
+                <p style="color: #888; font-size: 0.9rem" th:text="${product.factory.name}"></p>
+                <p style="color: #888; font-size: 0.9rem" th:text="${product.category.name}"></p>
+
+                <!-- Cena - sa popustom ili bez -->
+                <div th:if="${product.discountPercent != null and product.discountValidUntil != null and product.discountValidUntil.isAfter(T(java.time.LocalDateTime).now())}">
+                    <span class="product-price-old"
+                          th:text="${#numbers.formatDecimal(product.price, 1, 0)} + ' RSD'"></span>
+                    <span class="product-price-discount"
+                          th:text="${#numbers.formatDecimal(product.price * (1 - product.discountPercent / 100), 1, 0)} + ' RSD'"></span>
+                </div>
+                <div th:unless="${product.discountPercent != null and product.discountValidUntil != null and product.discountValidUntil.isAfter(T(java.time.LocalDateTime).now())}">
+                    <span class="product-price"
+                          th:text="${#numbers.formatDecimal(product.price, 1, 0)} + ' RSD'"></span>
+                </div>
+
+                <div style="margin-top: 0.8rem; display: flex; gap: 0.5rem; flex-wrap: wrap">
+                    <!-- Dugme za detalje -->
+                    <a th:href="@{/products/{id}(id=${product.id})}"
+                       class="btn btn-secondary btn-sm">Detalji</a>
+
+                    <!-- Dugme "Dodaj u korpu" - vidljivo svima, ali neprijavljen ide na login -->
+                    <form th:action="@{/cart/add}" method="post">
+                        <input type="hidden" name="productId" th:value="${product.id}"/>
+                        <input type="hidden" name="quantity" value="1"/>
+                        <button type="submit" class="btn btn-primary btn-sm">
+                            🛒 Dodaj u korpu
+                        </button>
+                    </form>
+
+                    <!-- Dugme "Dodaj u listu želja" - samo za prijavljene kupce -->
+                    <form th:action="@{/wishlist/add}" method="post"
+                          sec:authorize="hasRole('CUSTOMER')">
+                        <input type="hidden" name="productId" th:value="${product.id}"/>
+                        <button type="submit" class="btn btn-secondary btn-sm">♡ Želja</button>
+                    </form>
+
+                    <!-- "Traži slične" dugme -->
+                    <a th:href="@{/products(similarTo=${product.id})}"
+                       class="btn btn-secondary btn-sm">🔍 Slični</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{layout/base :: footer}"></footer>
+</body>
+</html>

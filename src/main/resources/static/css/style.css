@@ -296,3 +296,25 @@ footer {
     color: #003399;
     border: 1px solid #99aacc;
 }
+
+/* ===== PRETRAGA ===== */
+.search-container {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    margin-bottom: 2rem;
+}
+
+.search-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.search-buttons {
+    display: flex;
+    gap: 0.8rem;
+    flex-wrap: wrap;
+}
