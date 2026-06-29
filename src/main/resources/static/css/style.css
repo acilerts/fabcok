@@ -1,0 +1,298 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f9f3ee;
+    color: #3d2b1f;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ===== NAVIGACIJA ===== */
+nav {
+    background-color: #5c3317;
+    padding: 1rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+nav a {
+    color: #f5deb3;
+    text-decoration: none;
+    margin: 0 0.5rem;
+    font-weight: bold;
+}
+
+nav a:hover {
+    color: #ffffff;
+    text-decoration: underline;
+}
+
+.nav-brand a {
+    font-size: 1.5rem;
+    color: #ffffff !important;
+}
+
+nav button {
+    background-color: #8b4513;
+    color: white;
+    border: none;
+    padding: 0.4rem 0.8rem;
+    cursor: pointer;
+    border-radius: 4px;
+    font-weight: bold;
+}
+
+nav button:hover {
+    background-color: #a0522d;
+}
+
+/* ===== GLAVNI SADRŽAJ ===== */
+main {
+    flex: 1;
+    padding: 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+    width: 100%;
+}
+
+h1, h2, h3 {
+    color: #5c3317;
+    margin-bottom: 1rem;
+}
+
+/* ===== FORME ===== */
+.form-container {
+    max-width: 500px;
+    margin: 2rem auto;
+    background: white;
+    padding: 2rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.form-group {
+    margin-bottom: 1rem;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 0.3rem;
+    font-weight: bold;
+    color: #5c3317;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 0.5rem;
+    border: 1px solid #c8a882;
+    border-radius: 4px;
+    font-size: 1rem;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    outline: none;
+    border-color: #5c3317;
+}
+
+.error-message {
+    color: #cc0000;
+    font-size: 0.85rem;
+    margin-top: 0.2rem;
+}
+
+.success-message {
+    color: #006600;
+    background-color: #e6ffe6;
+    padding: 0.8rem;
+    border-radius: 4px;
+    margin-bottom: 1rem;
+}
+
+.error-banner {
+    color: #cc0000;
+    background-color: #ffe6e6;
+    padding: 0.8rem;
+    border-radius: 4px;
+    margin-bottom: 1rem;
+}
+
+/* ===== DUGMAD ===== */
+.btn {
+    padding: 0.6rem 1.2rem;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: bold;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.btn-primary {
+    background-color: #5c3317;
+    color: white;
+}
+
+.btn-primary:hover {
+    background-color: #7a4520;
+}
+
+.btn-secondary {
+    background-color: #c8a882;
+    color: #3d2b1f;
+}
+
+.btn-secondary:hover {
+    background-color: #b8976e;
+}
+
+.btn-danger {
+    background-color: #cc0000;
+    color: white;
+}
+
+.btn-danger:hover {
+    background-color: #aa0000;
+}
+
+.btn-sm {
+    padding: 0.3rem 0.7rem;
+    font-size: 0.85rem;
+}
+
+/* ===== KARTICE PROIZVODA ===== */
+.products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+}
+
+.product-card {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    overflow: hidden;
+    transition: transform 0.2s;
+}
+
+.product-card:hover {
+    transform: translateY(-4px);
+}
+
+.product-card img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+}
+
+.product-card-body {
+    padding: 1rem;
+}
+
+.product-card-body h3 {
+    font-size: 1rem;
+    margin-bottom: 0.5rem;
+}
+
+.product-price {
+    font-size: 1.1rem;
+    font-weight: bold;
+    color: #5c3317;
+}
+
+.product-price-old {
+    text-decoration: line-through;
+    color: #999;
+    font-size: 0.9rem;
+}
+
+.product-price-discount {
+    color: #cc0000;
+    font-weight: bold;
+}
+
+.badge-discount {
+    background-color: #cc0000;
+    color: white;
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    font-weight: bold;
+}
+
+/* ===== TABELE ===== */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+th {
+    background-color: #5c3317;
+    color: white;
+    padding: 0.8rem 1rem;
+    text-align: left;
+}
+
+td {
+    padding: 0.8rem 1rem;
+    border-bottom: 1px solid #f0e0d0;
+}
+
+tr:last-child td {
+    border-bottom: none;
+}
+
+tr:hover td {
+    background-color: #fdf5ee;
+}
+
+/* ===== FOOTER ===== */
+footer {
+    background-color: #5c3317;
+    color: #f5deb3;
+    text-align: center;
+    padding: 1rem;
+    margin-top: auto;
+}
+
+/* ===== PORUKE ===== */
+.alert {
+    padding: 0.8rem 1rem;
+    border-radius: 4px;
+    margin-bottom: 1rem;
+}
+
+.alert-success {
+    background-color: #e6ffe6;
+    color: #006600;
+    border: 1px solid #99cc99;
+}
+
+.alert-danger {
+    background-color: #ffe6e6;
+    color: #cc0000;
+    border: 1px solid #cc9999;
+}
+
+.alert-info {
+    background-color: #e6f0ff;
+    color: #003399;
+    border: 1px solid #99aacc;
+}

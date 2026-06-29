@@ -1,42 +1,41 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>Prijava - Fabcok</title>
-</head>
+<head th:replace="~{layout/base :: head('Prijava')}"></head>
 <body>
-<h1>Dobrodošli u Fabcok 🍫</h1>
-<h2>Prijava</h2>
+<header th:replace="~{layout/base :: header}"></header>
 
-<!-- Poruke o uspešnoj registraciji / odjavi -->
-<div th:if="${param.registered}" style="color: green">
-    Registracija uspešna! Možete se prijaviti.
-</div>
-<div th:if="${param.logout}" style="color: green">
-    Uspešno ste se odjavili.
-</div>
+<main>
+    <div class="form-container">
+        <h2>Prijava</h2>
 
-<!-- Poruka o grešci pri prijavi -->
-<div th:if="${param.error}" style="color: red">
-    Pogrešno korisničko ime ili lozinka, ili je nalog blokiran.
-</div>
+        <div th:if="${param.registered}" class="alert alert-success">
+            Registracija uspešna! Možete se prijaviti.
+        </div>
+        <div th:if="${param.logout}" class="alert alert-success">
+            Uspešno ste se odjavili.
+        </div>
+        <div th:if="${param.error}" class="alert alert-danger">
+            Pogrešno korisničko ime ili lozinka, ili je nalog blokiran.
+        </div>
 
-<!--
-    action="/auth/login" - Spring Security automatski obrađuje ovaj POST
-    method="post" - obavezno
--->
-<form th:action="@{/auth/login}" method="post">
-    <div>
-        <label>Korisničko ime:</label>
-        <input type="text" name="username" required/>
+        <form th:action="@{/auth/login}" method="post">
+            <div class="form-group">
+                <label>Korisničko ime:</label>
+                <input type="text" name="username" required/>
+            </div>
+            <div class="form-group">
+                <label>Lozinka:</label>
+                <input type="password" name="password" required/>
+            </div>
+            <button type="submit" class="btn btn-primary">Prijavi se</button>
+        </form>
+
+        <p style="margin-top: 1rem">
+            Nemate nalog? <a th:href="@{/auth/register}">Registrujte se</a>
+        </p>
     </div>
-    <div>
-        <label>Lozinka:</label>
-        <input type="password" name="password" required/>
-    </div>
-    <button type="submit">Prijavi se</button>
-</form>
+</main>
 
-<p>Nemate nalog? <a th:href="@{/auth/register}">Registrujte se</a></p>
+<footer th:replace="~{layout/base :: footer}"></footer>
 </body>
 </html>

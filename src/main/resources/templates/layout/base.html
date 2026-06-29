@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/springsecurity6">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title} + ' - Fabcok'">Fabcok</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+
+<body>
+
+<!-- ===== HEADER FRAGMENT ===== -->
+<header th:fragment="header">
+    <nav>
+        <div class="nav-brand">
+            <a th:href="@{/}">🍫 Fabcok</a>
+        </div>
+
+        <div class="nav-links">
+            <!-- Linkovi vidljivi svima -->
+            <a th:href="@{/}">Početna</a>
+            <a th:href="@{/products}">Proizvodi</a>
+
+            <!-- Linkovi samo za admina -->
+            <span sec:authorize="hasRole('ADMIN')">
+                <a th:href="@{/admin/products}">Upravljanje proizvodima</a>
+                <a th:href="@{/admin/users}">Korisnici</a>
+                <a th:href="@{/admin/loyalty-requests}">Zahtevi za kartice</a>
+                <a th:href="@{/admin/reports}">Izveštaji</a>
+            </span>
+
+            <!-- Linkovi samo za kupca -->
+            <span sec:authorize="hasRole('CUSTOMER')">
+                <a th:href="@{/cart}">🛒 Korpa</a>
+            </span>
+        </div>
+
+        <div class="nav-auth">
+            <!-- Neprijavljen korisnik -->
+            <span sec:authorize="isAnonymous()">
+                <a th:href="@{/auth/login}">Prijava</a>
+                <a th:href="@{/auth/register}">Registracija</a>
+            </span>
+
+            <!-- Prijavljen korisnik -->
+            <span sec:authorize="isAuthenticated()">
+                <a th:href="@{/profile}">
+                    👤 <span sec:authentication="name"></span>
+                </a>
+                <form th:action="@{/auth/logout}" method="post" style="display:inline">
+                    <button type="submit">Odjavi se</button>
+                </form>
+            </span>
+        </div>
+    </nav>
+</header>
+
+<!-- ===== FOOTER FRAGMENT ===== -->
+<footer th:fragment="footer">
+    <p>© 2025 Fabcok - Sve o čokoladi 🍫</p>
+</footer>
+
+</body>
+</html>
