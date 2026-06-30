@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Moj profil')}"></head>
+<body>
+<header th:replace="~{layout/base :: header}"></header>
+
+<main>
+    <h1>👤 Moj profil</h1>
+
+    <div class="form-container" style="max-width: 600px">
+        <p><strong>Korisničko ime:</strong> <span th:text="${user.username}"></span></p>
+        <p><strong>Ime i prezime:</strong>
+            <span th:text="${user.firstName} + ' ' + ${user.lastName}"></span>
+        </p>
+        <p><strong>Email:</strong> <span th:text="${user.email}"></span></p>
+        <p><strong>Datum rođenja:</strong>
+            <span th:text="${#temporals.format(user.dateOfBirth, 'dd.MM.yyyy')}"></span>
+        </p>
+    </div>
+
+    <h2 style="margin-top: 2rem">Moje porudžbine</h2>
+
+    <div th:if="${orders.isEmpty()}" class="alert alert-info">
+        Još uvek nemate porudžbina.
+    </div>
+
+    <table th:unless="${orders.isEmpty()}">
+        <thead>
+        <tr>
+            <th>Datum</th>
+            <th>Ukupna cena</th>
+            <th></th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="order : ${orders}">
+            <td th:text="${#temporals.format(order.createdDateTime, 'dd.MM.yyyy HH:mm')}"></td>
+            <td th:text="${#numbers.formatDecimal(order.totalPrice, 1, 0)} + ' RSD'"></td>
+            <td>
+                <a th:href="@{/profile/orders/{id}(id=${order.id})}"
+                   class="btn btn-secondary btn-sm">Detalji</a>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+
+<footer th:replace="~{layout/base :: footer}"></footer>
+</body>
+</html>
