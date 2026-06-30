@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Korpa')}"></head>
+<body>
+<header th:replace="~{layout/base :: header}"></header>
+
+<main>
+    <h1>🛒 Moja korpa</h1>
+
+    <!-- Prazna korpa -->
+    <div th:if="${cartItems.isEmpty()}" class="alert alert-info">
+        Vaša korpa je prazna.
+        <a th:href="@{/products}">Pogledajte naše proizvode</a>
+    </div>
+
+    <!-- Korpa sa stavkama -->
+    <div th:unless="${cartItems.isEmpty()}">
+        <table>
+            <thead>
+            <tr>
+                <th>Proizvod</th>
+                <th>Fabrika</th>
+                <th>Kategorija</th>
+                <th>Jedinična cena</th>
+                <th>Količina</th>
+                <th>Ukupno</th>
+                <th>Akcije</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="item : ${cartItems}">
+                <td>
+                    <a th:href="@{/products/{id}(id=${item.product.id})}"
+                       th:text="${item.product.name}"></a>
+                </td>
+                <td th:text="${item.product.factory.name}"></td>
+                <td th:text="${item.product.category.name}"></td>
+                <td th:text="${#numbers.formatDecimal(item.product.price, 1, 0)} + ' RSD'"></td>
+
+                <!-- Izmena količine -->
+                <td>
+                    <form th:action="@{/cart/update}" method="post"
+                          style="display: flex; align-items: center; gap: 0.3rem">
+                        <input type="hidden" name="cartItemId" th:value="${item.id}"/>
+                        <input type="number" name="quantity"
+                               th:value="${item.quantity}"
+                               min="1"
+                               th:max="${item.product.stockQuantity}"
+                               style="width: 70px; padding: 0.3rem"/>
+                        <button type="submit" class="btn btn-secondary btn-sm">↻</button>
+                    </form>
+                </td>
+
+                <td th:text="${#numbers.formatDecimal(item.product.price * item.quantity, 1, 0)} + ' RSD'"></td>
+
+                <!-- Brisanje -->
+                <td>
+                    <form th:action="@{/cart/remove}" method="post">
+                        <input type="hidden" name="cartItemId" th:value="${item.id}"/>
+                        <button type="submit" class="btn btn-danger btn-sm"
+                                onclick="return confirm('Ukloniti ovaj proizvod iz korpe?')">
+                            🗑 Ukloni
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+            <tfoot>
+            <tr>
+                <td colspan="5"><strong>Ukupno za plaćanje:</strong></td>
+                <td colspan="2">
+                    <strong th:text="${#numbers.formatDecimal(cartTotal, 1, 0)} + ' RSD'"
+                            style="font-size: 1.2rem; color: #5c3317"></strong>
+                </td>
+            </tr>
+            </tfoot>
+        </table>
+
+        <!-- Dugmad ispod korpe -->
+        <div style="margin-top: 1.5rem; display: flex; gap: 1rem; flex-wrap: wrap">
+            <a th:href="@{/products}" class="btn btn-secondary">← Nastavi kupovinu</a>
+            <a th:href="@{/cart/checkout}" class="btn btn-primary">✓ Kupi</a>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{layout/base :: footer}"></footer>
+</body>
+</html>

@@ -47,6 +47,10 @@ public class SecurityConfig {
 
                         .requestMatchers("/admin/**").hasRole("ADMIN")
 
+                        .requestMatchers("/cart/**").authenticated()
+                        .requestMatchers("/wishlist/**").hasRole("CUSTOMER")
+                        .requestMatchers("/profile/**").authenticated()
+
                         .anyRequest().authenticated()
                 )
                 .formLogin(form -> form
