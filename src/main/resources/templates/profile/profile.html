@@ -84,6 +84,58 @@
         </tr>
         </tbody>
     </table>
+
+    <!-- Lista želja -->
+    <h2 style="margin-top: 2rem">♡ Lista želja</h2>
+
+    <div th:if="${wishlistItems.isEmpty()}" class="alert alert-info">
+        Lista želja je prazna.
+    </div>
+
+    <table th:unless="${wishlistItems.isEmpty()}">
+        <thead>
+        <tr>
+            <th>Proizvod</th>
+            <th>Fabrika</th>
+            <th>Kategorija</th>
+            <th>Cena</th>
+            <th>Dostupnost</th>
+            <th>Akcije</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="item : ${wishlistItems}">
+            <td>
+                <a th:href="@{/products/{id}(id=${item.product.id})}"
+                   th:text="${item.product.name}"></a>
+            </td>
+            <td th:text="${item.product.factory.name}"></td>
+            <td th:text="${item.product.category.name}"></td>
+            <td th:text="${#numbers.formatDecimal(item.product.price, 1, 0)} + ' RSD'"></td>
+            <td>
+                <span th:if="${item.product.stockQuantity > 0}"
+                      style="color: green">Dostupno</span>
+                <span th:unless="${item.product.stockQuantity > 0}"
+                      style="color: red">Rasprodato</span>
+            </td>
+            <td>
+                <!-- Dodaj u korpu ako je dostupno -->
+                <form th:if="${item.product.stockQuantity > 0}"
+                      th:action="@{/cart/add}" method="post" style="display: inline">
+                    <input type="hidden" name="productId" th:value="${item.product.id}"/>
+                    <input type="hidden" name="quantity" value="1"/>
+                    <button type="submit" class="btn btn-primary btn-sm">🛒 Korpa</button>
+                </form>
+
+                <!-- Ukloni iz liste želja -->
+                <form th:action="@{/wishlist/remove}" method="post" style="display: inline">
+                    <input type="hidden" name="wishlistItemId" th:value="${item.id}"/>
+                    <button type="submit" class="btn btn-danger btn-sm">✗ Ukloni</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
 </main>
 
 <footer th:replace="~{layout/base :: footer}"></footer>

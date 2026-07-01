@@ -5,6 +5,7 @@ import com.owp.fabcok.model.User;
 import com.owp.fabcok.service.LoyaltyCardService;
 import com.owp.fabcok.service.OrderService;
 import com.owp.fabcok.service.UserService;
+import com.owp.fabcok.service.WishlistService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -25,6 +26,7 @@ public class ProfileController {
     private final UserService userService;
     private final OrderService orderService;
     private final LoyaltyCardService loyaltyCardService;
+    private final WishlistService wishlistService;
 
     @GetMapping
     public String profile(@AuthenticationPrincipal UserDetails userDetails, Model model) {
@@ -35,6 +37,7 @@ public class ProfileController {
         model.addAttribute("orders", orders);
         model.addAttribute("loyaltyCard", loyaltyCardService.getByUserId(user.getId()).orElse(null));
         model.addAttribute("hasPendingRequest", loyaltyCardService.hasPendingRequest(user.getId()));
+        model.addAttribute("wishlistItems", wishlistService.getWishlist(user.getId()));
 
         return "profile/profile";
     }
