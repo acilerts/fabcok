@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Zahtevi za loyalty kartice')}"></head>
+<body>
+<header th:replace="~{layout/base :: header}"></header>
+
+<main>
+    <h1>💳 Zahtevi za loyalty kartice</h1>
+
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+    <div th:if="${requests.isEmpty()}" class="alert alert-info">
+        Nema neobrađenih zahteva.
+    </div>
+
+    <table th:unless="${requests.isEmpty()}">
+        <thead>
+        <tr>
+            <th>Korisnik</th>
+            <th>Ime i prezime</th>
+            <th>Email</th>
+            <th>Datum zahteva</th>
+            <th>Akcije</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="request : ${requests}">
+            <td th:text="${request.user.username}"></td>
+            <td th:text="${request.user.firstName} + ' ' + ${request.user.lastName}"></td>
+            <td th:text="${request.user.email}"></td>
+            <td th:text="${#temporals.format(request.requestDateTime, 'dd.MM.yyyy HH:mm')}"></td>
+            <td>
+                <form th:action="@{/admin/loyalty-requests/{id}/approve(id=${request.id})}"
+                      method="post" style="display: inline">
+                    <button type="submit" class="btn btn-primary btn-sm">✓ Odobri</button>
+                </form>
+                <form th:action="@{/admin/loyalty-requests/{id}/reject(id=${request.id})}"
+                      method="post" style="display: inline">
+                    <button type="submit" class="btn btn-danger btn-sm">✗ Odbij</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+
+<footer th:replace="~{layout/base :: footer}"></footer>
+</body>
+</html>

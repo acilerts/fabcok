@@ -7,7 +7,12 @@
 <main>
     <h1>👤 Moj profil</h1>
 
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+    <!-- Osnovni podaci -->
     <div class="form-container" style="max-width: 600px">
+        <h2>Lični podaci</h2>
         <p><strong>Korisničko ime:</strong> <span th:text="${user.username}"></span></p>
         <p><strong>Ime i prezime:</strong>
             <span th:text="${user.firstName} + ' ' + ${user.lastName}"></span>
@@ -16,8 +21,42 @@
         <p><strong>Datum rođenja:</strong>
             <span th:text="${#temporals.format(user.dateOfBirth, 'dd.MM.yyyy')}"></span>
         </p>
+        <a th:href="@{/profile/edit}" class="btn btn-secondary btn-sm">✏ Izmeni podatke</a>
     </div>
 
+    <!-- Loyalty kartica -->
+    <div class="form-container" style="max-width: 600px; margin-top: 1.5rem">
+        <h2>💳 Loyalty kartica</h2>
+
+        <!-- Korisnik ima karticu -->
+        <div th:if="${loyaltyCard != null}">
+            <p>Broj bodova: <strong th:text="${loyaltyCard.points}"></strong></p>
+            <p style="color: #888; font-size: 0.9rem">
+                Na svakih potrošenih 5000 RSD dobijate 1 bod. Svaki bod = 5% popusta.
+                Možete iskoristiti do 10 bodova po kupovini.
+            </p>
+        </div>
+
+        <!-- Korisnik ima pending zahtev -->
+        <div th:if="${loyaltyCard == null and hasPendingRequest}">
+            <p class="alert alert-info">
+                Vaš zahtev za loyalty karticu je u obradi. Molimo sačekajte odobrenje.
+            </p>
+        </div>
+
+        <!-- Korisnik nema karticu ni zahtev -->
+        <div th:if="${loyaltyCard == null and !hasPendingRequest}">
+            <p>Nemate loyalty karticu. Pošaljite zahtev da biste dobili karticu
+                sa 5 uvodnih bodova!</p>
+            <form th:action="@{/profile/loyalty-request}" method="post">
+                <button type="submit" class="btn btn-primary">
+                    Pošalji zahtev za loyalty karticu
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Porudžbine -->
     <h2 style="margin-top: 2rem">Moje porudžbine</h2>
 
     <div th:if="${orders.isEmpty()}" class="alert alert-info">
@@ -29,6 +68,7 @@
         <tr>
             <th>Datum</th>
             <th>Ukupna cena</th>
+            <th>Iskorišćeno bodova</th>
             <th></th>
         </tr>
         </thead>
@@ -36,6 +76,7 @@
         <tr th:each="order : ${orders}">
             <td th:text="${#temporals.format(order.createdDateTime, 'dd.MM.yyyy HH:mm')}"></td>
             <td th:text="${#numbers.formatDecimal(order.totalPrice, 1, 0)} + ' RSD'"></td>
+            <td th:text="${order.pointsUsed > 0 ? order.pointsUsed : '-'}"></td>
             <td>
                 <a th:href="@{/profile/orders/{id}(id=${order.id})}"
                    class="btn btn-secondary btn-sm">Detalji</a>
