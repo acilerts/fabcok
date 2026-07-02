@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Akcije')}"></head>
+<body>
+<header th:replace="~{layout/base :: header}"></header>
+<main>
+    <h1>⚡ Upravljanje akcijama</h1>
+    <p style="color:#888">Promene se čuvaju automatski bez osvežavanja stranice (AJAX).</p>
+
+    <div id="message" style="display:none; margin-bottom:1rem"></div>
+
+    <table>
+        <thead>
+        <tr>
+            <th>Naziv</th>
+            <th>Cena</th>
+            <th>Trenutna akcija</th>
+            <th>Postavi akciju</th>
+            <th>Ukloni akciju</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="product : ${products}">
+            <td th:text="${product.name}"></td>
+            <td th:text="${#numbers.formatDecimal(product.price, 1, 0)} + ' RSD'"></td>
+            <td>
+                    <span th:if="${product.discountPercent != null}"
+                          th:text="${product.discountPercent} + '% do ' +
+                          ${#temporals.format(product.discountValidUntil, 'dd.MM.yyyy')}"
+                          style="color:red; font-weight:bold"></span>
+                <span th:unless="${product.discountPercent != null}"
+                      style="color:#888">Nema akcije</span>
+            </td>
+            <td>
+                <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap">
+                    <input type="number"
+                           th:id="'discount-' + ${product.id}"
+                           placeholder="%" min="1" max="100"
+                           style="width:70px; padding:0.3rem"/>
+                    <input type="datetime-local"
+                           th:id="'validUntil-' + ${product.id}"
+                           style="padding:0.3rem"/>
+                    <button class="btn btn-primary btn-sm"
+                            th:onclick="'setDiscount(' + ${product.id} + ')'"
+                            type="button">
+                        Postavi
+                    </button>
+                </div>
+            </td>
+            <td>
+                <button class="btn btn-danger btn-sm"
+                        th:onclick="'removeDiscount(' + ${product.id} + ')'"
+                        type="button">
+                    Ukloni
+                </button>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+<footer th:replace="~{layout/base :: footer}"></footer>
+
+<script>
+    function showMessage(text, isError) {
+        const el = document.getElementById('message');
+        el.textContent = text;
+        el.className = isError ? 'alert alert-danger' : 'alert alert-success';
+        el.style.display = 'block';
+        setTimeout(() => el.style.display = 'none', 3000);
+    }
+
+    function setDiscount(productId) {
+        const discount = document.getElementById('discount-' + productId).value;
+        const validUntil = document.getElementById('validUntil-' + productId).value;
+
+        if (!discount || !validUntil) {
+            showMessage('Unesite procenat i datum!', true);
+            return;
+        }
+
+        const validUntilIso = new Date(validUntil).toISOString().slice(0, 19);
+
+        fetch(`/admin/actions/${productId}/set`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded',
+                'X-CSRF-TOKEN': document.cookie.match(/XSRF-TOKEN=([^;]+)/)?.[1] || '' },
+            body: `discountPercent=${discount}&validUntil=${validUntilIso}`
+        })
+            .then(r => r.text())
+            .then(result => {
+                if (result === 'ok') {
+                    showMessage('Akcija uspešno postavljena!', false);
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    showMessage('Greška: ' + result.replace('error:', ''), true);
+                }
+            })
+            .catch(() => showMessage('Greška pri komunikaciji sa serverom.', true));
+    }
+
+    function removeDiscount(productId) {
+        if (!confirm('Ukloniti akciju sa ovog proizvoda?')) return;
+
+        fetch(`/admin/actions/${productId}/remove`, {
+            method: 'POST',
+            headers: { 'X-CSRF-TOKEN': document.cookie.match(/XSRF-TOKEN=([^;]+)/)?.[1] || '' }
+        })
+            .then(r => r.text())
+            .then(result => {
+                if (result === 'ok') {
+                    showMessage('Akcija uklonjena!', false);
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    showMessage('Greška: ' + result.replace('error:', ''), true);
+                }
+            })
+            .catch(() => showMessage('Greška pri komunikaciji sa serverom.', true));
+    }
+</script>
+</body>
+</html>

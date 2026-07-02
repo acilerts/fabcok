@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Korisnici')}"></head>
+<body>
+<header th:replace="~{layout/base :: header}"></header>
+<main>
+    <h1>Upravljanje korisnicima</h1>
+
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+    <div class="search-container">
+        <form th:action="@{/admin/users}" method="get">
+            <div class="search-grid">
+                <div class="form-group">
+                    <label>Korisničko ime:</label>
+                    <input type="text" name="username" th:value="${paramUsername}"/>
+                </div>
+                <div class="form-group">
+                    <label>Uloga:</label>
+                    <select name="role">
+                        <option value="">-- Sve uloge --</option>
+                        <option th:each="r : ${roles}" th:value="${r}" th:text="${r}"
+                                th:selected="${r == paramRole}"></option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Sortiraj po:</label>
+                    <select name="sortBy">
+                        <option value="username" th:selected="${paramSortBy == 'username'}">Korisničkom imenu</option>
+                        <option value="role" th:selected="${paramSortBy == 'role'}">Ulozi</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Redosled:</label>
+                    <select name="sortDir">
+                        <option value="asc" th:selected="${paramSortDir == 'asc'}">Rastuće</option>
+                        <option value="desc" th:selected="${paramSortDir == 'desc'}">Opadajuće</option>
+                    </select>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary">🔍 Pretraži</button>
+            <a th:href="@{/admin/users}" class="btn btn-secondary">Poništi</a>
+        </form>
+    </div>
+
+    <table>
+        <thead>
+        <tr>
+            <th>Korisničko ime</th>
+            <th>Ime i prezime</th>
+            <th>Email</th>
+            <th>Datum registracije</th>
+            <th>Uloga</th>
+            <th>Status</th>
+            <th>Akcije</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="user : ${users}">
+            <td th:text="${user.username}"></td>
+            <td th:text="${user.firstName} + ' ' + ${user.lastName}"></td>
+            <td th:text="${user.email}"></td>
+            <td th:text="${#temporals.format(user.registrationDateTime, 'dd.MM.yyyy')}"></td>
+            <td th:text="${user.role}"></td>
+            <td>
+                <span th:if="${user.blocked}" style="color:red">Blokiran</span>
+                <span th:unless="${user.blocked}" style="color:green">Aktivan</span>
+            </td>
+            <td>
+                <form th:if="${user.role.name() != 'ADMIN'}"
+                      th:action="@{/admin/users/{id}/toggle-block(id=${user.id})}"
+                      method="post" style="display:inline">
+                    <button type="submit"
+                            th:class="${user.blocked} ? 'btn btn-primary btn-sm' : 'btn btn-danger btn-sm'"
+                            th:text="${user.blocked} ? 'Deblokiraj' : 'Blokiraj'">
+                    </button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+<footer th:replace="~{layout/base :: footer}"></footer>
+</body>
+</html>

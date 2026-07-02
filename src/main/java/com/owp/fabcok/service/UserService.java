@@ -8,7 +8,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -40,6 +42,48 @@ public class UserService {
 
     public User findByUsername(String username) {
         return userRepository.findByUsername(username).orElseThrow();
+    }
+
+    public List<User> getAllUsers() {
+        return userRepository.findAll();
+    }
+
+    public List<User> searchUsers(String username, Role role) {
+        if (username != null && !username.isBlank() && role != null) {
+            return userRepository.findByUsernameContainingIgnoreCaseAndRole(username, role);
+        } else if (username != null && !username.isBlank()) {
+            return userRepository.findByUsernameContainingIgnoreCase(username);
+        } else if (role != null) {
+            return userRepository.findByRole(role);
+        }
+        return userRepository.findAll();
+    }
+
+    public User getById(Long id) {
+        return userRepository.findById(id).orElseThrow();
+    }
+
+    public void toggleBlock(Long id) {
+        User user = getById(id);
+        if (user.getRole() == Role.ADMIN) {
+            throw new RuntimeException("Ne mozete blokirati administratora");
+        }
+        user.setBlocked(!user.isBlocked());
+        userRepository.save(user);
+    }
+
+    public void updateProfile(User user, String firstName, String lastName,
+                              String email, LocalDate dateOfBirth) {
+        user.setFirstName(firstName);
+        user.setLastName(lastName);
+        user.setEmail(email);
+        user.setDateOfBirth(dateOfBirth);
+        userRepository.save(user);
+    }
+
+    public void changePassword(User user, String newPassword) {
+        user.setPassword(passwordEncoder.encode(newPassword));
+        userRepository.save(user);
     }
 
 }

@@ -5,6 +5,7 @@ import com.owp.fabcok.repository.ProductRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
 
@@ -59,6 +60,50 @@ public class ProductService {
         return product.getDiscountPercent() != null
                 && product.getDiscountValidUntil() != null
                 && product.getDiscountValidUntil().isAfter(java.time.LocalDateTime.now());
+    }
+
+    public List<Product> getAll() {
+        return productRepository.findAll();
+    }
+
+    public void save(Product product) {
+        productRepository.save(product);
+    }
+
+    public void update(Long id, Product updated) {
+        Product product = getById(id);
+        product.setCode(updated.getCode());
+        product.setName(updated.getName());
+        product.setDescription(updated.getDescription());
+        product.setFactory(updated.getFactory());
+        product.setPrice(updated.getPrice());
+        product.setStockQuantity(updated.getStockQuantity());
+        product.setCategory(updated.getCategory());
+        if (updated.getImagePath() != null) {
+            product.setImagePath(updated.getImagePath());
+        }
+        productRepository.save(product);
+    }
+
+    public void delete(Long id) {
+        if (productRepository.existsInOrders(id)) {
+            throw new RuntimeException("Ne mozete obrisati proizvod koji je deo neke porudzbine");
+        }
+        productRepository.deleteById(id);
+    }
+
+    public void setDiscount(Long id, Double discountPercent, LocalDateTime validUntil) {
+        Product product = getById(id);
+        product.setDiscountPercent(discountPercent);
+        product.setDiscountValidUntil(validUntil);
+        productRepository.save(product);
+    }
+
+    public void removeDiscount(Long id) {
+        Product product = getById(id);
+        product.setDiscountPercent(null);
+        product.setDiscountValidUntil(null);
+        productRepository.save(product);
     }
 
 }

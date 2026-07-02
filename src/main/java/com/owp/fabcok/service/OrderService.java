@@ -23,6 +23,10 @@ public class OrderService {
         return orderRepository.findByUserIdOrderByCreatedDateTimeDesc(userId);
     }
 
+    public List<Order> getOrdersInRange(LocalDateTime from, LocalDateTime to) {
+        return orderRepository.findByCreatedDateTimeBetween(from, to);
+    }
+
     public Order getById(Long id) {
         return orderRepository.findById(id).orElseThrow(() -> new RuntimeException("Porudzbina nije pronadjena"));
     }

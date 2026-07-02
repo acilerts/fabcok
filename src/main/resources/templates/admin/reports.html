@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Izveštaji')}"></head>
+<body>
+<header th:replace="~{layout/base :: header}"></header>
+<main>
+    <h1>📊 Izveštaji</h1>
+
+    <div class="search-container">
+        <form th:action="@{/admin/reports/search}" method="get">
+            <div class="search-grid">
+                <div class="form-group">
+                    <label>Od datuma:</label>
+                    <input type="date" name="from" th:value="${from}" required/>
+                </div>
+                <div class="form-group">
+                    <label>Do datuma:</label>
+                    <input type="date" name="to" th:value="${to}" required/>
+                </div>
+                <div class="form-group">
+                    <label>Sortiraj po:</label>
+                    <select name="sortBy">
+                        <option value="date" th:selected="${paramSortBy == 'date'}">Datumu</option>
+                        <option value="total" th:selected="${paramSortBy == 'total'}">Ukupnoj ceni</option>
+                        <option value="items" th:selected="${paramSortBy == 'items'}">Broju stavki</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Redosled:</label>
+                    <select name="sortDir">
+                        <option value="asc" th:selected="${paramSortDir == 'asc'}">Rastuće</option>
+                        <option value="desc" th:selected="${paramSortDir == 'desc'}">Opadajuće</option>
+                    </select>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Prikaži izveštaj</button>
+        </form>
+    </div>
+
+    <div th:if="${orders != null}">
+        <div th:if="${orders.isEmpty()}" class="alert alert-info">
+            Nema porudžbina u izabranom periodu.
+        </div>
+
+        <table th:unless="${orders.isEmpty()}">
+            <thead>
+            <tr>
+                <th>Datum</th>
+                <th>Korisnik</th>
+                <th>Ukupan broj stavki</th>
+                <th>Ukupna količina</th>
+                <th>Ukupna cena</th>
+                <th>Broj različitih proizvoda</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="order : ${orders}">
+                <td th:text="${#temporals.format(order.createdDateTime, 'dd.MM.yyyy HH:mm')}"></td>
+                <td th:text="${order.user.username}"></td>
+                <td th:text="${order.items.size()}"></td>
+                <td th:text="${order.items.stream().mapToInt(i -> i.quantity).sum()}"></td>
+                <td th:text="${#numbers.formatDecimal(order.totalPrice, 1, 0)} + ' RSD'"></td>
+                <td th:text="${order.items.stream().map(i -> i.product.id).distinct().count()}"></td>
+            </tr>
+            </tbody>
+            <tfoot>
+            <tr style="background-color: #f5deb3; font-weight: bold">
+                <td colspan="3">UKUPNO:</td>
+                <td th:text="${grandQuantity}"></td>
+                <td th:text="${#numbers.formatDecimal(grandTotal, 1, 0)} + ' RSD'"></td>
+                <td>-</td>
+            </tr>
+            </tfoot>
+        </table>
+    </div>
+</main>
+<footer th:replace="~{layout/base :: footer}"></footer>
+</body>
+</html>

@@ -19,4 +19,20 @@ public class CategoryService {
     public Category getById(Long id){
         return categoryRepository.findById(id).orElseThrow();
     }
+
+    public void save(Category category) {
+        categoryRepository.save(category);
+    }
+
+    public void update(Long id, String name, String description) {
+        Category category = getById(id);
+        category.setName(name);
+        category.setDescription(description);
+        categoryRepository.save(category);
+    }
+
+    public void delete(Long id) {
+        categoryRepository.deleteById(id);
+    }
+
 }

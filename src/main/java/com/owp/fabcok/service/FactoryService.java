@@ -19,4 +19,21 @@ public class FactoryService {
     public Factory getById(Long id) {
         return factoryRepository.findById(id).orElseThrow();
     }
+
+    public void save(Factory factory) {
+        factoryRepository.save(factory);
+    }
+
+    public void update(Long id, Factory updated) {
+        Factory factory = getById(id);
+        factory.setName(updated.getName());
+        factory.setPib(updated.getPib());
+        factory.setLocation(updated.getLocation());
+        factoryRepository.save(factory);
+    }
+
+    public void delete(Long id) {
+        factoryRepository.deleteById(id);
+    }
+
 }

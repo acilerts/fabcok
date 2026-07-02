@@ -65,6 +65,9 @@ public class SecurityConfig {
                         .logoutSuccessUrl("/auth/login?logout=true")
                         .permitAll()
                 );
+        http.csrf(csrf -> csrf
+                .ignoringRequestMatchers("/admin/actions/**")
+        );
 
         return http.build();
     }

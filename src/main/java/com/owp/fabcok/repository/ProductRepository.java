@@ -26,6 +26,6 @@ public interface ProductRepository extends JpaRepository<Product,Long> {
 
     //  Provera da li postoji kupovina sa ovim proizvodom (zbog brisanja)
     @Query("SELECT COUNT(oi) > 0 FROM OrderItem oi WHERE oi.product.id = :productId")
-    boolean existInOrders(@Param("productId") Long productId);
+    boolean existsInOrders(@Param("productId") Long productId);
 
 }

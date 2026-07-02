@@ -7,16 +7,15 @@ import com.owp.fabcok.service.OrderService;
 import com.owp.fabcok.service.UserService;
 import com.owp.fabcok.service.WishlistService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Controller
@@ -67,5 +66,54 @@ public class ProfileController {
 
         return "redirect:/profile";
     }
+
+    @GetMapping("/edit")
+    public String editProfile(@AuthenticationPrincipal UserDetails userDetails, Model model) {
+        model.addAttribute("user", userService.findByUsername(userDetails.getUsername()));
+        return "profile/edit";
+    }
+
+    @PostMapping("/edit")
+    public String updateProfile(@AuthenticationPrincipal UserDetails userDetails,
+                                @RequestParam String firstName,
+                                @RequestParam String lastName,
+                                @RequestParam String email,
+                                @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+                                    LocalDate dateOfBirth,
+                                RedirectAttributes redirectAttributes) {
+        User user = userService.findByUsername(userDetails.getUsername());
+        try {
+            userService.updateProfile(user, firstName, lastName, email, dateOfBirth);
+            redirectAttributes.addFlashAttribute("successMessage", "Podaci uspesno azurirani!");
+        } catch (RuntimeException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        }
+        return "redirect:/profile";
+    }
+
+    @PostMapping("/change-password")
+    public String changePassword(@AuthenticationPrincipal UserDetails userDetails,
+                                 @RequestParam String currentPassword,
+                                 @RequestParam String newPassword,
+                                 @RequestParam String confirmPassword,
+                                 RedirectAttributes redirectAttributes) {
+        User user = userService.findByUsername(userDetails.getUsername());
+
+        if (!new org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder()
+                .matches(currentPassword, user.getPassword())) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Trenutna lozinka nije ispravna");
+            return "redirect:/profile/edit";
+        }
+
+        if (!newPassword.equals(confirmPassword)) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Nove lozinke se ne poklapaju");
+            return "redirect:/profile/edit";
+        }
+
+        userService.changePassword(user, newPassword);
+        redirectAttributes.addFlashAttribute("successMessage", "Lozinka uspesno promenjena!");
+        return "redirect:/profile";
+    }
+
 
 }

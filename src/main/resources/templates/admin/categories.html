@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Kategorije')}"></head>
+<body>
+<header th:replace="~{layout/base :: header}"></header>
+<main>
+    <h1>Kategorije</h1>
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+    <a th:href="@{/admin/categories/new}" class="btn btn-primary" style="margin-bottom:1rem">+ Nova kategorija</a>
+    <table>
+        <thead><tr><th>Naziv</th><th>Opis</th><th>Akcije</th></tr></thead>
+        <tbody>
+        <tr th:each="category : ${categories}">
+            <td th:text="${category.name}"></td>
+            <td th:text="${category.description}"></td>
+            <td>
+                <a th:href="@{/admin/categories/{id}/edit(id=${category.id})}"
+                   class="btn btn-secondary btn-sm">✏ Izmeni</a>
+                <form th:action="@{/admin/categories/{id}/delete(id=${category.id})}"
+                      method="post" style="display:inline">
+                    <button type="submit" class="btn btn-danger btn-sm"
+                            onclick="return confirm('Obrisati ovu kategoriju?')">🗑 Briši</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+<footer th:replace="~{layout/base :: footer}"></footer>
+</body>
+</html>

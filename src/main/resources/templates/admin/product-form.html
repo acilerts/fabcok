@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Proizvod')}"></head>
+<body>
+<header th:replace="~{layout/base :: header}"></header>
+<main>
+    <h1 th:text="${product.id != null} ? 'Izmena proizvoda' : 'Novi proizvod'"></h1>
+
+    <div class="form-container" style="max-width: 700px">
+        <form th:action="${product.id != null} ?
+              @{/admin/products/{id}/edit(id=${product.id})} :
+              @{/admin/products/new}"
+              th:object="${product}" method="post">
+
+            <div class="form-group">
+                <label>Jedinstvena oznaka:</label>
+                <input type="text" th:field="*{code}" required/>
+            </div>
+            <div class="form-group">
+                <label>Naziv:</label>
+                <input type="text" th:field="*{name}" required/>
+            </div>
+            <div class="form-group">
+                <label>Opis:</label>
+                <textarea th:field="*{description}" rows="4"
+                          style="width:100%; padding:0.5rem"></textarea>
+            </div>
+            <div class="form-group">
+                <label>Fabrika:</label>
+                <select th:field="*{factory.id}">
+                    <option value="">-- Izaberi fabriku --</option>
+                    <option th:each="f : ${factories}"
+                            th:value="${f.id}"
+                            th:text="${f.name}"
+                            th:selected="${product.factory != null and f.id == product.factory.id}">
+                    </option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Kategorija:</label>
+                <select th:field="*{category.id}">
+                    <option value="">-- Izaberi kategoriju --</option>
+                    <option th:each="c : ${categories}"
+                            th:value="${c.id}"
+                            th:text="${c.name}"
+                            th:selected="${product.category != null and c.id == product.category.id}">
+                    </option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Cena (RSD):</label>
+                <input type="number" th:field="*{price}" min="0" step="10" required/>
+            </div>
+            <div class="form-group">
+                <label>Količina na stanju:</label>
+                <input type="number" th:field="*{stockQuantity}" min="0" required/>
+            </div>
+
+            <div style="display:flex; gap:1rem; margin-top:1rem">
+                <button type="submit" class="btn btn-primary">Sačuvaj</button>
+                <a th:href="@{/admin/products}" class="btn btn-secondary">Otkaži</a>
+            </div>
+        </form>
+    </div>
+</main>
+<footer th:replace="~{layout/base :: footer}"></footer>
+</body>
+</html>
