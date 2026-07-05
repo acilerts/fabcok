@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Pakovanja')}"></head>
+<body>
+<header th:replace="~{layout/base :: header}"></header>
+<main>
+    <h1>Upravljanje pakovanjima</h1>
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+
+    <div class="form-container" style="max-width:500px; margin-bottom:2rem">
+        <h3>Novo pakovanje</h3>
+        <form th:action="@{/admin/packagings/new}" method="post">
+            <div class="form-group">
+                <label>Naziv:</label>
+                <input type="text" name="name" required/>
+            </div>
+            <div class="form-group">
+                <label>Cena (RSD):</label>
+                <input type="number" name="price" min="0" step="10" required/>
+            </div>
+            <button type="submit" class="btn btn-primary">Dodaj</button>
+        </form>
+    </div>
+
+    <table>
+        <thead><tr><th>Naziv</th><th>Cena</th><th>Akcije</th></tr></thead>
+        <tbody>
+        <tr th:each="packaging : ${packagings}">
+            <td th:text="${packaging.name}"></td>
+            <td th:text="${#numbers.formatDecimal(packaging.price, 1, 0)} + ' RSD'"></td>
+            <td>
+                <form th:action="@{/admin/packagings/{id}/delete(id=${packaging.id})}"
+                      method="post" style="display:inline">
+                    <button type="submit" class="btn btn-danger btn-sm"
+                            onclick="return confirm('Obrisati?')">🗑</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+<footer th:replace="~{layout/base :: footer}"></footer>
+</body>
+</html>

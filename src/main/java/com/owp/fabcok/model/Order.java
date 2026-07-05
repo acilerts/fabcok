@@ -34,4 +34,16 @@ public class Order {
 
     //  Koliko bodova je iskorisceno pri kupovini
     private Integer pointsUsed = 0;
+
+    // Ukupna količina svih stavki
+    public int getTotalQuantity() {
+        if (items == null) return 0;
+        return items.stream().mapToInt(OrderItem::getQuantity).sum();
+    }
+
+    // Broj različitih proizvoda
+    public long getDistinctProductCount() {
+        if (items == null) return 0;
+        return items.stream().map(i -> i.getProduct().getId()).distinct().count();
+    }
 }

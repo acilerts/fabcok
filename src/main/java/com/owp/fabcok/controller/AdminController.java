@@ -26,6 +26,10 @@ public class AdminController {
     private final OrderService orderService;
     private final FactoryService factoryService;
 
+    private final AddonService addonService;
+    private final PackagingService packagingService;
+    private final BoxShapeService boxShapeService;
+
     @GetMapping("/loyalty-requests")
     public String loyaltyRequests(Model model) {
         model.addAttribute("requests", loyaltyCardService.getPendingRequests());
@@ -348,7 +352,7 @@ public class AdminController {
         double grandTotal = orders.stream().mapToDouble(Order::getTotalPrice).sum();
         int grandQuantity = orders.stream()
                 .flatMap(o -> o.getItems().stream())
-                .mapToInt(item -> item.getQuantity())
+                .mapToInt(OrderItem::getQuantity)
                 .sum();
 
         model.addAttribute("orders", orders);
@@ -359,6 +363,120 @@ public class AdminController {
         model.addAttribute("paramSortBy", sortBy);
         model.addAttribute("paramSortDir", sortDir);
         return "admin/reports";
+    }
+
+    @GetMapping("/addons")
+    public String addons(Model model) {
+        model.addAttribute("addons", addonService.getAll());
+        return "admin/addons";
+    }
+
+    @PostMapping("/addons/new")
+    public String createAddon(@RequestParam String name, @RequestParam Double price, RedirectAttributes redirectAttributes) {
+        com.owp.fabcok.model.Addon addon = new com.owp.fabcok.model.Addon();
+        addon.setName(name);
+        addon.setPrice(price);
+        addonService.save(addon);
+        redirectAttributes.addFlashAttribute("successMessage", "Dodatak kreiran!");
+        return "redirect:/admin/addons";
+    }
+
+    @PostMapping("/addons/{id}/edit")
+    public String updateAddon(@PathVariable Long id,
+                              @RequestParam String name,
+                              @RequestParam Double price,
+                              RedirectAttributes ra) {
+        addonService.update(id, name, price);
+        ra.addFlashAttribute("successMessage", "Dodatak azuriran!");
+        return "redirect:/admin/addons";
+    }
+
+    @PostMapping("/addons/{id}/delete")
+    public String deleteAddon(@PathVariable Long id, RedirectAttributes ra) {
+        addonService.delete(id);
+        ra.addFlashAttribute("successMessage", "Dodatak obrisan.");
+        return "redirect:/admin/addons";
+    }
+
+    @GetMapping("/packagings")
+    public String packagings(Model model) {
+        model.addAttribute("packagings", packagingService.getAll());
+        return "admin/packagings";
+    }
+
+    @PostMapping("/packagings/new")
+    public String createPackaging(@RequestParam String name,
+                                  @RequestParam Double price,
+                                  RedirectAttributes ra) {
+        com.owp.fabcok.model.Packaging p = new com.owp.fabcok.model.Packaging();
+        p.setName(name);
+        p.setPrice(price);
+        packagingService.save(p);
+        ra.addFlashAttribute("successMessage", "Pakovanje kreirano!");
+        return "redirect:/admin/packagings";
+    }
+
+    @PostMapping("/packagings/{id}/edit")
+    public String updatePackaging(@PathVariable Long id,
+                                  @RequestParam String name,
+                                  @RequestParam Double price,
+                                  RedirectAttributes ra) {
+        packagingService.update(id, name, price);
+        ra.addFlashAttribute("successMessage", "Pakovanje azurirano!");
+        return "redirect:/admin/packagings";
+    }
+
+    @PostMapping("/packagings/{id}/delete")
+    public String deletePackaging(@PathVariable Long id, RedirectAttributes ra) {
+        packagingService.delete(id);
+        ra.addFlashAttribute("successMessage", "Pakovanje obrisano.");
+        return "redirect:/admin/packagings";
+    }
+
+    @GetMapping("/box-shapes")
+    public String boxShapes(Model model) {
+        model.addAttribute("boxShapes", boxShapeService.getAll());
+        return "admin/box-shapes";
+    }
+
+    @GetMapping("/box-shapes/new")
+    public String newBoxShapeForm(Model model) {
+        model.addAttribute("boxShape", new com.owp.fabcok.model.BoxShape());
+        return "admin/box-shape-form";
+    }
+
+    @PostMapping("/box-shapes/new")
+    public String createBoxShape(@ModelAttribute com.owp.fabcok.model.BoxShape boxShape,
+                                 RedirectAttributes ra) {
+        boxShapeService.save(boxShape);
+        ra.addFlashAttribute("successMessage", "Oblik seta kreiran!");
+        return "redirect:/admin/box-shapes";
+    }
+
+    @GetMapping("/box-shapes/{id}/edit")
+    public String editBoxShapeForm(@PathVariable Long id, Model model) {
+        model.addAttribute("boxShape", boxShapeService.getById(id));
+        return "admin/box-shape-form";
+    }
+
+    @PostMapping("/box-shapes/{id}/edit")
+    public String updateBoxShape(@PathVariable Long id,
+                                 @ModelAttribute com.owp.fabcok.model.BoxShape boxShape,
+                                 RedirectAttributes ra) {
+        boxShapeService.update(id, boxShape);
+        ra.addFlashAttribute("successMessage", "Oblik seta azuriran!");
+        return "redirect:/admin/box-shapes";
+    }
+
+    @PostMapping("/box-shapes/{id}/delete")
+    public String deleteBoxShape(@PathVariable Long id, RedirectAttributes ra) {
+        try {
+            boxShapeService.delete(id);
+            ra.addFlashAttribute("successMessage", "Oblik seta obrisan.");
+        } catch (RuntimeException e) {
+            ra.addFlashAttribute("errorMessage", e.getMessage());
+        }
+        return "redirect:/admin/box-shapes";
     }
 
 }

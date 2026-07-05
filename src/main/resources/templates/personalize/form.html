@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Personalizacija')}"></head>
+<body>
+<header th:replace="~{layout/base :: header}"></header>
+<main>
+    <h1>🎨 Personalizuj proizvod</h1>
+
+    <div class="form-container" style="max-width: 700px">
+        <h2 th:text="${product.name}"></h2>
+        <p>Osnovna cena: <strong th:text="${#numbers.formatDecimal(product.price, 1, 0)} + ' RSD'"></strong></p>
+
+        <form th:action="@{/personalize/{id}(id=${product.id})}" method="post">
+
+            <h3 style="margin-top: 1.5rem">Dodaci</h3>
+            <div th:each="addon : ${addons}" class="form-group" style="margin-bottom: 0.5rem">
+                <label style="display:flex; align-items:center; gap:0.5rem">
+                    <input type="checkbox" name="addonIds" th:value="${addon.id}"/>
+                    <span th:text="${addon.name} + ' (+ ' + ${#numbers.formatDecimal(addon.price, 1, 0)} + ' RSD)'"></span>
+                </label>
+            </div>
+
+            <h3 style="margin-top: 1.5rem">Pakovanje</h3>
+            <div th:each="packaging : ${packagings}" class="form-group" style="margin-bottom: 0.5rem">
+                <label style="display:flex; align-items:center; gap:0.5rem">
+                    <input type="radio" name="packagingId" th:value="${packaging.id}"/>
+                    <span th:text="${packaging.name} + ' (+ ' + ${#numbers.formatDecimal(packaging.price, 1, 0)} + ' RSD)'"></span>
+                </label>
+            </div>
+
+            <div class="form-group" style="margin-top: 1.5rem">
+                <label>Personalizovana poruka (opciono):</label>
+                <textarea name="personalMessage" rows="3"
+                          style="width:100%; padding:0.5rem"
+                          placeholder="Unesite poruku za primaoca..."></textarea>
+            </div>
+
+            <div style="display:flex; gap:1rem; margin-top:1rem">
+                <button type="submit" class="btn btn-primary">🛒 Dodaj u korpu</button>
+                <a th:href="@{/products/{id}(id=${product.id})}"
+                   class="btn btn-secondary">Otkaži</a>
+            </div>
+        </form>
+    </div>
+</main>
+<footer th:replace="~{layout/base :: footer}"></footer>
+</body>
+</html>

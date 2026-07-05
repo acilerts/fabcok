@@ -58,9 +58,9 @@
                 <td th:text="${#temporals.format(order.createdDateTime, 'dd.MM.yyyy HH:mm')}"></td>
                 <td th:text="${order.user.username}"></td>
                 <td th:text="${order.items.size()}"></td>
-                <td th:text="${order.items.stream().mapToInt(i -> i.quantity).sum()}"></td>
+                <td th:text="${order.totalQuantity}"></td>
                 <td th:text="${#numbers.formatDecimal(order.totalPrice, 1, 0)} + ' RSD'"></td>
-                <td th:text="${order.items.stream().map(i -> i.product.id).distinct().count()}"></td>
+                <td th:text="${order.distinctProductCount}"></td>
             </tr>
             </tbody>
             <tfoot>

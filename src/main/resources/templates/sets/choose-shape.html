@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Odaberi oblik seta')}"></head>
+<body>
+<header th:replace="~{layout/base :: header}"></header>
+<main>
+    <h1>🍫 Napravi set čokolada</h1>
+    <p>Izaberi oblik kutije:</p>
+
+    <div class="products-grid">
+        <div class="product-card" th:each="shape : ${boxShapes}">
+            <div class="product-card-body">
+                <h3 th:text="${shape.name}"></h3>
+                <p th:text="${shape.rowCount} + ' x ' + ${shape.columnCount} + ' slotova'"></p>
+                <p>Ukupno slotova: <strong th:text="${shape.rowCount * shape.columnCount}"></strong></p>
+                <p class="product-price"
+                   th:text="'Osnovna cena: ' + ${#numbers.formatDecimal(shape.basePrice, 1, 0)} + ' RSD'"></p>
+                <a th:href="@{/sets/{id}/fill(id=${shape.id})}"
+                   class="btn btn-primary" style="margin-top:0.8rem">Izaberi</a>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{layout/base :: footer}"></footer>
+</body>
+</html>

@@ -24,15 +24,19 @@
 
             <!-- Linkovi samo za admina -->
             <span sec:authorize="hasRole('ADMIN')">
-                <a th:href="@{/admin/products}">Upravljanje proizvodima</a>
+                <a th:href="@{/admin/products}">Admin proizvodi</a>
                 <a th:href="@{/admin/users}">Korisnici</a>
                 <a th:href="@{/admin/loyalty-requests}">Zahtevi za kartice</a>
+                <a th:href="@{/admin/addons}">Dodaci</a>
+                <a th:href="@{/admin/packagings}">Pakovanja</a>
+                <a th:href="@{/admin/box-shapes}">Oblici setova</a>
                 <a th:href="@{/admin/reports}">Izveštaji</a>
             </span>
 
             <!-- Linkovi samo za kupca -->
             <span sec:authorize="hasRole('CUSTOMER')">
                 <a th:href="@{/cart}">🛒 Korpa</a>
+                <a th:href="@{/sets}">🍫 Napravi set</a>
             </span>
         </div>
 

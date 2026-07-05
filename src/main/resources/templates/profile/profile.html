@@ -136,6 +136,25 @@
         </tr>
         </tbody>
     </table>
+
+    <!-- Setovi -->
+    <h2 style="margin-top: 2rem">🍫 Moji setovi</h2>
+    <div th:if="${sets == null or sets.isEmpty()}" class="alert alert-info">
+        Još uvek nemate kreiranih setova.
+        <a th:href="@{/sets}">Napravite set čokolada!</a>
+    </div>
+    <table th:unless="${sets == null or sets.isEmpty()}">
+        <thead>
+        <tr><th>Datum</th><th>Oblik</th><th>Cena</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="set : ${sets}">
+            <td th:text="${#temporals.format(set.createdDateTime, 'dd.MM.yyyy HH:mm')}"></td>
+            <td th:text="${set.boxShape.name}"></td>
+            <td th:text="${#numbers.formatDecimal(set.totalPrice, 1, 0)} + ' RSD'"></td>
+        </tr>
+        </tbody>
+    </table>
 </main>
 
 <footer th:replace="~{layout/base :: footer}"></footer>

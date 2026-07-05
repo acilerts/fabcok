@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Popuni set')}"></head>
+<body>
+<header th:replace="~{layout/base :: header}"></header>
+<main>
+    <h1>🍫 Popuni kutiju - <span th:text="${boxShape.name}"></span></h1>
+    <p>Osnovna cena seta:
+        <strong th:text="${#numbers.formatDecimal(boxShape.basePrice, 1, 0)} + ' RSD'"></strong>
+    </p>
+    <p>Popunite svih <strong th:text="${totalSlots}"></strong> slotova:</p>
+
+    <form th:action="@{/sets/{id}/create(id=${boxShape.id})}" method="post">
+
+        <div id="box-grid" style="display: grid;
+             grid-template-columns: repeat([[${boxShape.columnCount}]], 1fr);
+             gap: 0.8rem; max-width: 800px; margin: 1.5rem 0">
+
+            <div th:each="i : ${#numbers.sequence(1, totalSlots)}" style="text-align:center">
+                <label style="font-size:0.8rem; color:#888">Slot [[${i}]]</label>
+                <select name="productIds" required
+                        style="width:100%; padding:0.4rem; border:2px solid #c8a882; border-radius:4px"
+                        onchange="updateTotal()">
+                    <option value="">-- Izaberi --</option>
+                    <option th:each="product : ${products}"
+                            th:value="${product.id}"
+                            th:text="${product.name} + ' (' + ${#numbers.formatDecimal(product.price, 1, 0)} + ' RSD)'">
+                    </option>
+                </select>
+            </div>
+        </div>
+
+        <p>Ukupna cena seta: <strong id="totalPrice"
+                                     th:text="${#numbers.formatDecimal(boxShape.basePrice, 1, 0)} + ' RSD'"></strong>
+        </p>
+
+        <div style="display:flex; gap:1rem; margin-top:1rem">
+            <button type="submit" class="btn btn-primary">✓ Završi kupovinu seta</button>
+            <a th:href="@{/sets}" class="btn btn-secondary">← Nazad</a>
+        </div>
+    </form>
+</main>
+<footer th:replace="~{layout/base :: footer}"></footer>
+
+<script th:inline="javascript">
+    const basePrice = [[${boxShape.basePrice}]];
+    const productPrices = {};
+
+    document.querySelectorAll('select[name="productIds"] option').forEach(opt => {
+        if (opt.value) {
+            const text = opt.text;
+            const match = text.match(/\((\d+) RSD\)/);
+            if (match) productPrices[opt.value] = parseInt(match[1]);
+        }
+    });
+
+    function updateTotal() {
+        let total = basePrice;
+        document.querySelectorAll('select[name="productIds"]').forEach(sel => {
+            if (sel.value && productPrices[sel.value]) {
+                total += productPrices[sel.value];
+            }
+        });
+        document.getElementById('totalPrice').textContent = total.toLocaleString('sr-RS') + ' RSD';
+    }
+</script>
+</body>
+</html>
