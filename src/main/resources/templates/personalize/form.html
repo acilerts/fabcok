@@ -1,44 +1,44 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{layout/base :: head('Personalizacija')}"></head>
+<head th:replace="~{layout/base :: head(#{personalize.title})}"></head>
 <body>
 <header th:replace="~{layout/base :: header}"></header>
 <main>
-    <h1>🎨 Personalizuj proizvod</h1>
+    <h1 th:text="#{personalize.title}"></h1>
 
-    <div class="form-container" style="max-width: 700px">
+    <div class="form-container" style="max-width:700px">
         <h2 th:text="${product.name}"></h2>
-        <p>Osnovna cena: <strong th:text="${#numbers.formatDecimal(product.price, 1, 0)} + ' RSD'"></strong></p>
+        <p><span th:text="#{personalize.basePrice}"></span>:
+            <strong th:text="${#numbers.formatDecimal(product.price, 1, 0)} + ' RSD'"></strong></p>
 
         <form th:action="@{/personalize/{id}(id=${product.id})}" method="post">
-
-            <h3 style="margin-top: 1.5rem">Dodaci</h3>
-            <div th:each="addon : ${addons}" class="form-group" style="margin-bottom: 0.5rem">
+            <h3 style="margin-top:1.5rem" th:text="#{personalize.addons}"></h3>
+            <div th:each="addon : ${addons}" class="form-group" style="margin-bottom:0.5rem">
                 <label style="display:flex; align-items:center; gap:0.5rem">
                     <input type="checkbox" name="addonIds" th:value="${addon.id}"/>
                     <span th:text="${addon.name} + ' (+ ' + ${#numbers.formatDecimal(addon.price, 1, 0)} + ' RSD)'"></span>
                 </label>
             </div>
 
-            <h3 style="margin-top: 1.5rem">Pakovanje</h3>
-            <div th:each="packaging : ${packagings}" class="form-group" style="margin-bottom: 0.5rem">
+            <h3 style="margin-top:1.5rem" th:text="#{personalize.packaging}"></h3>
+            <div th:each="packaging : ${packagings}" class="form-group" style="margin-bottom:0.5rem">
                 <label style="display:flex; align-items:center; gap:0.5rem">
                     <input type="radio" name="packagingId" th:value="${packaging.id}"/>
                     <span th:text="${packaging.name} + ' (+ ' + ${#numbers.formatDecimal(packaging.price, 1, 0)} + ' RSD)'"></span>
                 </label>
             </div>
 
-            <div class="form-group" style="margin-top: 1.5rem">
-                <label>Personalizovana poruka (opciono):</label>
+            <div class="form-group" style="margin-top:1.5rem">
+                <label th:text="#{personalize.message}"></label>
                 <textarea name="personalMessage" rows="3"
                           style="width:100%; padding:0.5rem"
-                          placeholder="Unesite poruku za primaoca..."></textarea>
+                          th:placeholder="#{personalize.message.placeholder}"></textarea>
             </div>
 
             <div style="display:flex; gap:1rem; margin-top:1rem">
-                <button type="submit" class="btn btn-primary">🛒 Dodaj u korpu</button>
+                <button type="submit" class="btn btn-primary" th:text="#{personalize.addToCart}"></button>
                 <a th:href="@{/products/{id}(id=${product.id})}"
-                   class="btn btn-secondary">Otkaži</a>
+                   class="btn btn-secondary" th:text="#{btn.cancel}"></a>
             </div>
         </form>
     </div>

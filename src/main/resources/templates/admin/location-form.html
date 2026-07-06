@@ -4,27 +4,27 @@
 <body>
 <header th:replace="~{layout/base :: header}"></header>
 <main>
-    <h1 th:text="${location.id != null} ? 'Izmena lokacije' : 'Nova lokacija'"></h1>
+    <h1 th:text="${location.id != null} ? #{btn.edit} + ' lokaciju' : 'Nova lokacija'"></h1>
     <div class="form-container">
         <form th:action="${location.id != null} ?
               @{/admin/locations/{id}/edit(id=${location.id})} :
               @{/admin/locations/new}"
               th:object="${location}" method="post">
             <div class="form-group">
-                <label>Grad:</label>
+                <label>Grad / City:</label>
                 <input type="text" th:field="*{city}" required/>
             </div>
             <div class="form-group">
-                <label>Država:</label>
+                <label>Država / Country:</label>
                 <input type="text" th:field="*{country}" required/>
             </div>
             <div class="form-group">
-                <label>Kontinent:</label>
+                <label>Kontinent / Continent:</label>
                 <input type="text" th:field="*{continent}" required/>
             </div>
             <div style="display:flex; gap:1rem; margin-top:1rem">
-                <button type="submit" class="btn btn-primary">Sačuvaj</button>
-                <a th:href="@{/admin/locations}" class="btn btn-secondary">Otkaži</a>
+                <button type="submit" class="btn btn-primary" th:text="#{btn.save}"></button>
+                <a th:href="@{/admin/locations}" class="btn btn-secondary" th:text="#{btn.cancel}"></a>
             </div>
         </form>
     </div>

@@ -6,9 +6,19 @@
 <main>
     <h1>Lokacije</h1>
     <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
-    <a th:href="@{/admin/locations/new}" class="btn btn-primary" style="margin-bottom:1rem">+ Nova lokacija</a>
+
+    <a th:href="@{/admin/locations/new}" class="btn btn-primary"
+       style="margin-bottom:1rem" th:text="'+ ' + #{btn.add}"></a>
+
     <table>
-        <thead><tr><th>Grad</th><th>Država</th><th>Kontinent</th><th>Akcije</th></tr></thead>
+        <thead>
+        <tr>
+            <th>Grad</th>
+            <th>Država</th>
+            <th>Kontinent</th>
+            <th th:text="#{cart.actions}"></th>
+        </tr>
+        </thead>
         <tbody>
         <tr th:each="location : ${locations}">
             <td th:text="${location.city}"></td>
@@ -16,11 +26,12 @@
             <td th:text="${location.continent}"></td>
             <td>
                 <a th:href="@{/admin/locations/{id}/edit(id=${location.id})}"
-                   class="btn btn-secondary btn-sm">✏ Izmeni</a>
+                   class="btn btn-secondary btn-sm" th:text="#{btn.edit}"></a>
                 <form th:action="@{/admin/locations/{id}/delete(id=${location.id})}"
                       method="post" style="display:inline">
                     <button type="submit" class="btn btn-danger btn-sm"
-                            onclick="return confirm('Obrisati ovu lokaciju?')">🗑 Briši</button>
+                            th:text="#{btn.delete}"
+                            onclick="return confirm('Obrisati ovu lokaciju?')"></button>
                 </form>
             </td>
         </tr>

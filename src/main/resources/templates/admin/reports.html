@@ -1,56 +1,59 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{layout/base :: head('Izveštaji')}"></head>
+<head th:replace="~{layout/base :: head(#{admin.reports.title})}"></head>
 <body>
 <header th:replace="~{layout/base :: header}"></header>
 <main>
-    <h1>📊 Izveštaji</h1>
+    <h1 th:text="#{admin.reports.title}"></h1>
 
     <div class="search-container">
         <form th:action="@{/admin/reports/search}" method="get">
             <div class="search-grid">
                 <div class="form-group">
-                    <label>Od datuma:</label>
+                    <label th:text="#{admin.reports.from}"></label>
                     <input type="date" name="from" th:value="${from}" required/>
                 </div>
                 <div class="form-group">
-                    <label>Do datuma:</label>
+                    <label th:text="#{admin.reports.to}"></label>
                     <input type="date" name="to" th:value="${to}" required/>
                 </div>
                 <div class="form-group">
-                    <label>Sortiraj po:</label>
+                    <label th:text="#{products.search.sortBy}"></label>
                     <select name="sortBy">
-                        <option value="date" th:selected="${paramSortBy == 'date'}">Datumu</option>
-                        <option value="total" th:selected="${paramSortBy == 'total'}">Ukupnoj ceni</option>
-                        <option value="items" th:selected="${paramSortBy == 'items'}">Broju stavki</option>
+                        <option value="date" th:selected="${paramSortBy == 'date'}"
+                                th:text="#{admin.reports.date}"></option>
+                        <option value="total" th:selected="${paramSortBy == 'total'}"
+                                th:text="#{admin.reports.total}"></option>
+                        <option value="items" th:selected="${paramSortBy == 'items'}"
+                                th:text="#{admin.reports.itemCount}"></option>
                     </select>
                 </div>
                 <div class="form-group">
-                    <label>Redosled:</label>
+                    <label th:text="#{products.search.sortDir}"></label>
                     <select name="sortDir">
-                        <option value="asc" th:selected="${paramSortDir == 'asc'}">Rastuće</option>
-                        <option value="desc" th:selected="${paramSortDir == 'desc'}">Opadajuće</option>
+                        <option value="asc" th:selected="${paramSortDir == 'asc'}"
+                                th:text="#{products.search.sortDir.asc}"></option>
+                        <option value="desc" th:selected="${paramSortDir == 'desc'}"
+                                th:text="#{products.search.sortDir.desc}"></option>
                     </select>
                 </div>
             </div>
-            <button type="submit" class="btn btn-primary">Prikaži izveštaj</button>
+            <button type="submit" class="btn btn-primary" th:text="#{admin.reports.show}"></button>
         </form>
     </div>
 
     <div th:if="${orders != null}">
-        <div th:if="${orders.isEmpty()}" class="alert alert-info">
-            Nema porudžbina u izabranom periodu.
-        </div>
-
+        <div th:if="${orders.isEmpty()}" class="alert alert-info"
+             th:text="#{admin.reports.noOrders}"></div>
         <table th:unless="${orders.isEmpty()}">
             <thead>
             <tr>
-                <th>Datum</th>
-                <th>Korisnik</th>
-                <th>Ukupan broj stavki</th>
-                <th>Ukupna količina</th>
-                <th>Ukupna cena</th>
-                <th>Broj različitih proizvoda</th>
+                <th th:text="#{admin.reports.date}"></th>
+                <th th:text="#{admin.reports.user}"></th>
+                <th th:text="#{admin.reports.itemCount}"></th>
+                <th th:text="#{admin.reports.quantity}"></th>
+                <th th:text="#{admin.reports.total}"></th>
+                <th th:text="#{admin.reports.distinctProducts}"></th>
             </tr>
             </thead>
             <tbody>
@@ -64,8 +67,8 @@
             </tr>
             </tbody>
             <tfoot>
-            <tr style="background-color: #f5deb3; font-weight: bold">
-                <td colspan="3">UKUPNO:</td>
+            <tr style="background-color:#f5deb3; font-weight:bold">
+                <td colspan="3" th:text="#{admin.reports.grandTotal}"></td>
                 <td th:text="${grandQuantity}"></td>
                 <td th:text="${#numbers.formatDecimal(grandTotal, 1, 0)} + ' RSD'"></td>
                 <td>-</td>

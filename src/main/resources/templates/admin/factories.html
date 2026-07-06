@@ -7,9 +7,20 @@
   <h1>Fabrike</h1>
   <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
   <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
-  <a th:href="@{/admin/factories/new}" class="btn btn-primary" style="margin-bottom:1rem">+ Nova fabrika</a>
+
+  <a th:href="@{/admin/factories/new}" class="btn btn-primary"
+     style="margin-bottom:1rem" th:text="'+ ' + #{btn.add}"></a>
+
   <table>
-    <thead><tr><th>Naziv</th><th>PIB</th><th>Grad</th><th>Država</th><th>Akcije</th></tr></thead>
+    <thead>
+    <tr>
+      <th>Naziv</th>
+      <th>PIB</th>
+      <th>Grad</th>
+      <th>Država</th>
+      <th th:text="#{cart.actions}"></th>
+    </tr>
+    </thead>
     <tbody>
     <tr th:each="factory : ${factories}">
       <td th:text="${factory.name}"></td>
@@ -18,11 +29,12 @@
       <td th:text="${factory.location.country}"></td>
       <td>
         <a th:href="@{/admin/factories/{id}/edit(id=${factory.id})}"
-           class="btn btn-secondary btn-sm">✏ Izmeni</a>
+           class="btn btn-secondary btn-sm" th:text="#{btn.edit}"></a>
         <form th:action="@{/admin/factories/{id}/delete(id=${factory.id})}"
               method="post" style="display:inline">
           <button type="submit" class="btn btn-danger btn-sm"
-                  onclick="return confirm('Obrisati ovu fabriku?')">🗑 Briši</button>
+                  th:text="#{btn.delete}"
+                  onclick="return confirm('Obrisati ovu fabriku?')"></button>
         </form>
       </td>
     </tr>

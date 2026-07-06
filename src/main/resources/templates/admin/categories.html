@@ -6,20 +6,30 @@
 <main>
     <h1>Kategorije</h1>
     <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
-    <a th:href="@{/admin/categories/new}" class="btn btn-primary" style="margin-bottom:1rem">+ Nova kategorija</a>
+
+    <a th:href="@{/admin/categories/new}" class="btn btn-primary"
+       style="margin-bottom:1rem" th:text="'+ ' + #{btn.add}"></a>
+
     <table>
-        <thead><tr><th>Naziv</th><th>Opis</th><th>Akcije</th></tr></thead>
+        <thead>
+        <tr>
+            <th th:text="#{products.search.sortBy.name}"></th>
+            <th>Opis</th>
+            <th th:text="#{cart.actions}"></th>
+        </tr>
+        </thead>
         <tbody>
         <tr th:each="category : ${categories}">
             <td th:text="${category.name}"></td>
             <td th:text="${category.description}"></td>
             <td>
                 <a th:href="@{/admin/categories/{id}/edit(id=${category.id})}"
-                   class="btn btn-secondary btn-sm">✏ Izmeni</a>
+                   class="btn btn-secondary btn-sm" th:text="#{btn.edit}"></a>
                 <form th:action="@{/admin/categories/{id}/delete(id=${category.id})}"
                       method="post" style="display:inline">
                     <button type="submit" class="btn btn-danger btn-sm"
-                            onclick="return confirm('Obrisati ovu kategoriju?')">🗑 Briši</button>
+                            th:text="#{btn.delete}"
+                            onclick="return confirm('Obrisati ovu kategoriju?')"></button>
                 </form>
             </td>
         </tr>

@@ -1,73 +1,62 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{layout/base :: head('Registracija')}"></head>
+<head th:replace="~{layout/base :: head(#{auth.register.title})}"></head>
 <body>
 <header th:replace="~{layout/base :: header}"></header>
-
 <main>
     <div class="form-container">
-        <h2>Registracija</h2>
-
+        <h2 th:text="#{auth.register.title}">Registracija</h2>
         <form th:action="@{/auth/register}" th:object="${registerDto}" method="post">
             <div class="form-group">
-                <label>Korisničko ime:</label>
+                <label th:text="#{auth.login.username}">Korisničko ime:</label>
                 <input type="text" th:field="*{username}"/>
                 <span th:if="${#fields.hasErrors('username')}"
-                      th:errors="*{username}"
-                      class="error-message"></span>
+                      th:errors="*{username}" class="error-message"></span>
             </div>
             <div class="form-group">
-                <label>Email:</label>
+                <label th:text="#{auth.register.email}">Email:</label>
                 <input type="email" th:field="*{email}"/>
                 <span th:if="${#fields.hasErrors('email')}"
-                      th:errors="*{email}"
-                      class="error-message"></span>
+                      th:errors="*{email}" class="error-message"></span>
             </div>
             <div class="form-group">
-                <label>Ime:</label>
+                <label th:text="#{auth.register.firstName}">Ime:</label>
                 <input type="text" th:field="*{firstName}"/>
                 <span th:if="${#fields.hasErrors('firstName')}"
-                      th:errors="*{firstName}"
-                      class="error-message"></span>
+                      th:errors="*{firstName}" class="error-message"></span>
             </div>
             <div class="form-group">
-                <label>Prezime:</label>
+                <label th:text="#{auth.register.lastName}">Prezime:</label>
                 <input type="text" th:field="*{lastName}"/>
                 <span th:if="${#fields.hasErrors('lastName')}"
-                      th:errors="*{lastName}"
-                      class="error-message"></span>
+                      th:errors="*{lastName}" class="error-message"></span>
             </div>
             <div class="form-group">
-                <label>Datum rođenja:</label>
+                <label th:text="#{auth.register.dateOfBirth}">Datum rođenja:</label>
                 <input type="date" th:field="*{dateOfBirth}"/>
                 <span th:if="${#fields.hasErrors('dateOfBirth')}"
-                      th:errors="*{dateOfBirth}"
-                      class="error-message"></span>
+                      th:errors="*{dateOfBirth}" class="error-message"></span>
             </div>
             <div class="form-group">
-                <label>Lozinka:</label>
+                <label th:text="#{auth.login.password}">Lozinka:</label>
                 <input type="password" th:field="*{password}"/>
                 <span th:if="${#fields.hasErrors('password')}"
-                      th:errors="*{password}"
-                      class="error-message"></span>
+                      th:errors="*{password}" class="error-message"></span>
             </div>
             <div class="form-group">
-                <label>Potvrda lozinke:</label>
+                <label th:text="#{auth.register.confirmPassword}">Potvrda:</label>
                 <input type="password" th:field="*{confirmPassword}"/>
                 <span th:if="${#fields.hasErrors('confirmPassword')}"
-                      th:errors="*{confirmPassword}"
-                      class="error-message"></span>
+                      th:errors="*{confirmPassword}" class="error-message"></span>
             </div>
-
-            <button type="submit" class="btn btn-primary">Registruj se</button>
+            <button type="submit" class="btn btn-primary"
+                    th:text="#{auth.register.submit}">Registruj se</button>
         </form>
-
         <p style="margin-top: 1rem">
-            Već imate nalog? <a th:href="@{/auth/login}">Prijavite se</a>
+            <a th:href="@{/auth/login}" th:text="#{auth.register.login.link}">Prijavite se</a>
         </p>
     </div>
 </main>
-
 <footer th:replace="~{layout/base :: footer}"></footer>
 </body>
 </html>

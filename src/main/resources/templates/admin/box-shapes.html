@@ -1,21 +1,26 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{layout/base :: head('Oblici setova')}"></head>
+<head th:replace="~{layout/base :: head(#{nav.admin.boxshapes})}"></head>
 <body>
 <header th:replace="~{layout/base :: header}"></header>
 <main>
-    <h1>Upravljanje oblicima setova</h1>
+    <h1 th:text="#{nav.admin.boxshapes}"></h1>
     <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
     <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
 
-    <a th:href="@{/admin/box-shapes/new}" class="btn btn-primary" style="margin-bottom:1rem">
-        + Novi oblik
-    </a>
+    <a th:href="@{/admin/box-shapes/new}" class="btn btn-primary"
+       style="margin-bottom:1rem" th:text="'+ ' + #{btn.add}"></a>
 
     <table>
         <thead>
-        <tr><th>Naziv</th><th>Redovi</th><th>Kolone</th><th>Slotovi</th>
-            <th>Osnovna cena</th><th>Akcije</th></tr>
+        <tr>
+            <th th:text="#{products.search.sortBy.name}"></th>
+            <th>Redovi</th>
+            <th>Kolone</th>
+            <th th:text="#{sets.totalSlots}"></th>
+            <th th:text="#{sets.basePrice}"></th>
+            <th th:text="#{cart.actions}"></th>
+        </tr>
         </thead>
         <tbody>
         <tr th:each="shape : ${boxShapes}">
@@ -26,11 +31,12 @@
             <td th:text="${#numbers.formatDecimal(shape.basePrice, 1, 0)} + ' RSD'"></td>
             <td>
                 <a th:href="@{/admin/box-shapes/{id}/edit(id=${shape.id})}"
-                   class="btn btn-secondary btn-sm">✏ Izmeni</a>
+                   class="btn btn-secondary btn-sm" th:text="#{btn.edit}"></a>
                 <form th:action="@{/admin/box-shapes/{id}/delete(id=${shape.id})}"
                       method="post" style="display:inline">
                     <button type="submit" class="btn btn-danger btn-sm"
-                            onclick="return confirm('Obrisati?')">🗑</button>
+                            th:text="#{btn.delete}"
+                            onclick="return confirm('Obrisati?')"></button>
                 </form>
             </td>
         </tr>

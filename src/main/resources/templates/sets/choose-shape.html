@@ -1,22 +1,26 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{layout/base :: head('Odaberi oblik seta')}"></head>
+<head th:replace="~{layout/base :: head(#{sets.title})}"></head>
 <body>
 <header th:replace="~{layout/base :: header}"></header>
 <main>
-    <h1>🍫 Napravi set čokolada</h1>
-    <p>Izaberi oblik kutije:</p>
+    <h1 th:text="#{sets.title}"></h1>
+    <p th:text="#{sets.choose}"></p>
 
     <div class="products-grid">
         <div class="product-card" th:each="shape : ${boxShapes}">
             <div class="product-card-body">
                 <h3 th:text="${shape.name}"></h3>
-                <p th:text="${shape.rowCount} + ' x ' + ${shape.columnCount} + ' slotova'"></p>
-                <p>Ukupno slotova: <strong th:text="${shape.rowCount * shape.columnCount}"></strong></p>
-                <p class="product-price"
-                   th:text="'Osnovna cena: ' + ${#numbers.formatDecimal(shape.basePrice, 1, 0)} + ' RSD'"></p>
+                <p th:text="${shape.rowCount} + ' x ' + ${shape.columnCount} + ' ' + #{sets.slots}"></p>
+                <p><span th:text="#{sets.totalSlots}"></span>:
+                    <strong th:text="${shape.rowCount * shape.columnCount}"></strong></p>
+                <p class="product-price">
+                    <span th:text="#{sets.basePrice}"></span>:
+                    <span th:text="${#numbers.formatDecimal(shape.basePrice, 1, 0)} + ' RSD'"></span>
+                </p>
                 <a th:href="@{/sets/{id}/fill(id=${shape.id})}"
-                   class="btn btn-primary" style="margin-top:0.8rem">Izaberi</a>
+                   class="btn btn-primary" style="margin-top:0.8rem"
+                   th:text="#{sets.choose.btn}"></a>
             </div>
         </div>
     </div>

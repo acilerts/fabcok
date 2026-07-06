@@ -1,27 +1,24 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{layout/base :: head('Zahtevi za loyalty kartice')}"></head>
+<head th:replace="~{layout/base :: head(#{admin.loyalty.title})}"></head>
 <body>
 <header th:replace="~{layout/base :: header}"></header>
-
 <main>
-    <h1>💳 Zahtevi za loyalty kartice</h1>
-
+    <h1 th:text="#{admin.loyalty.title}"></h1>
     <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
     <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
 
-    <div th:if="${requests.isEmpty()}" class="alert alert-info">
-        Nema neobrađenih zahteva.
-    </div>
+    <div th:if="${requests.isEmpty()}" class="alert alert-info"
+         th:text="#{admin.loyalty.noRequests}"></div>
 
     <table th:unless="${requests.isEmpty()}">
         <thead>
         <tr>
-            <th>Korisnik</th>
-            <th>Ime i prezime</th>
-            <th>Email</th>
-            <th>Datum zahteva</th>
-            <th>Akcije</th>
+            <th th:text="#{admin.users.username}"></th>
+            <th th:text="#{admin.users.fullName}"></th>
+            <th th:text="#{profile.email}"></th>
+            <th th:text="#{admin.loyalty.requestDate}"></th>
+            <th th:text="#{cart.actions}"></th>
         </tr>
         </thead>
         <tbody>
@@ -32,19 +29,20 @@
             <td th:text="${#temporals.format(request.requestDateTime, 'dd.MM.yyyy HH:mm')}"></td>
             <td>
                 <form th:action="@{/admin/loyalty-requests/{id}/approve(id=${request.id})}"
-                      method="post" style="display: inline">
-                    <button type="submit" class="btn btn-primary btn-sm">✓ Odobri</button>
+                      method="post" style="display:inline">
+                    <button type="submit" class="btn btn-primary btn-sm"
+                            th:text="#{admin.loyalty.approve}"></button>
                 </form>
                 <form th:action="@{/admin/loyalty-requests/{id}/reject(id=${request.id})}"
-                      method="post" style="display: inline">
-                    <button type="submit" class="btn btn-danger btn-sm">✗ Odbij</button>
+                      method="post" style="display:inline">
+                    <button type="submit" class="btn btn-danger btn-sm"
+                            th:text="#{admin.loyalty.reject}"></button>
                 </form>
             </td>
         </tr>
         </tbody>
     </table>
 </main>
-
 <footer th:replace="~{layout/base :: footer}"></footer>
 </body>
 </html>

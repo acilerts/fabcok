@@ -1,29 +1,35 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{layout/base :: head('Pakovanja')}"></head>
+<head th:replace="~{layout/base :: head(#{nav.admin.packagings})}"></head>
 <body>
 <header th:replace="~{layout/base :: header}"></header>
 <main>
-    <h1>Upravljanje pakovanjima</h1>
+    <h1 th:text="#{nav.admin.packagings}"></h1>
     <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
 
     <div class="form-container" style="max-width:500px; margin-bottom:2rem">
-        <h3>Novo pakovanje</h3>
+        <h3 th:text="'+ ' + #{btn.add}"></h3>
         <form th:action="@{/admin/packagings/new}" method="post">
             <div class="form-group">
-                <label>Naziv:</label>
+                <label th:text="#{products.search.sortBy.name}"></label>
                 <input type="text" name="name" required/>
             </div>
             <div class="form-group">
-                <label>Cena (RSD):</label>
+                <label th:text="#{products.search.sortBy.price}"></label>
                 <input type="number" name="price" min="0" step="10" required/>
             </div>
-            <button type="submit" class="btn btn-primary">Dodaj</button>
+            <button type="submit" class="btn btn-primary" th:text="#{btn.add}"></button>
         </form>
     </div>
 
     <table>
-        <thead><tr><th>Naziv</th><th>Cena</th><th>Akcije</th></tr></thead>
+        <thead>
+        <tr>
+            <th th:text="#{products.search.sortBy.name}"></th>
+            <th th:text="#{products.search.sortBy.price}"></th>
+            <th th:text="#{cart.actions}"></th>
+        </tr>
+        </thead>
         <tbody>
         <tr th:each="packaging : ${packagings}">
             <td th:text="${packaging.name}"></td>
@@ -32,7 +38,8 @@
                 <form th:action="@{/admin/packagings/{id}/delete(id=${packaging.id})}"
                       method="post" style="display:inline">
                     <button type="submit" class="btn btn-danger btn-sm"
-                            onclick="return confirm('Obrisati?')">🗑</button>
+                            th:text="#{btn.delete}"
+                            onclick="return confirm('Obrisati?')"></button>
                 </form>
             </td>
         </tr>

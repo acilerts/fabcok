@@ -4,66 +4,64 @@
 <head th:fragment="head(title)">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title th:text="${title} + ' - Fabcok'">Fabcok</title>
+    <title th:text="${title} + ' - ' + #{app.name}">Fabcok</title>
     <link rel="stylesheet" th:href="@{/css/style.css}"/>
 </head>
 
 <body>
-
-<!-- ===== HEADER FRAGMENT ===== -->
 <header th:fragment="header">
     <nav>
         <div class="nav-brand">
-            <a th:href="@{/}">🍫 Fabcok</a>
+            <a th:href="@{/}" th:text="'🍫 ' + #{app.name}">🍫 Fabcok</a>
         </div>
 
         <div class="nav-links">
-            <!-- Linkovi vidljivi svima -->
-            <a th:href="@{/}">Početna</a>
-            <a th:href="@{/products}">Proizvodi</a>
+            <a th:href="@{/}" th:text="#{nav.home}">Početna</a>
+            <a th:href="@{/products}" th:text="#{nav.products}">Proizvodi</a>
 
-            <!-- Linkovi samo za admina -->
             <span sec:authorize="hasRole('ADMIN')">
-                <a th:href="@{/admin/products}">Admin proizvodi</a>
-                <a th:href="@{/admin/users}">Korisnici</a>
-                <a th:href="@{/admin/loyalty-requests}">Zahtevi za kartice</a>
-                <a th:href="@{/admin/addons}">Dodaci</a>
-                <a th:href="@{/admin/packagings}">Pakovanja</a>
-                <a th:href="@{/admin/box-shapes}">Oblici setova</a>
-                <a th:href="@{/admin/reports}">Izveštaji</a>
+                <a th:href="@{/admin/products}" th:text="#{nav.admin.products}">Proizvodi</a>
+                <a th:href="@{/admin/users}" th:text="#{nav.admin.users}">Korisnici</a>
+                <a th:href="@{/admin/loyalty-requests}" th:text="#{nav.admin.loyalty}">Zahtevi</a>
+                <a th:href="@{/admin/addons}" th:text="#{nav.admin.addons}">Dodaci</a>
+                <a th:href="@{/admin/packagings}" th:text="#{nav.admin.packagings}">Pakovanja</a>
+                <a th:href="@{/admin/box-shapes}" th:text="#{nav.admin.boxshapes}">Setovi</a>
+                <a th:href="@{/admin/reports}" th:text="#{nav.admin.reports}">Izveštaji</a>
             </span>
 
-            <!-- Linkovi samo za kupca -->
             <span sec:authorize="hasRole('CUSTOMER')">
-                <a th:href="@{/cart}">🛒 Korpa</a>
-                <a th:href="@{/sets}">🍫 Napravi set</a>
+                <a th:href="@{/cart}" th:text="#{nav.cart}">Korpa</a>
+                <a th:href="@{/sets}" th:text="#{nav.sets}">Set</a>
             </span>
         </div>
 
         <div class="nav-auth">
-            <!-- Neprijavljen korisnik -->
-            <span sec:authorize="isAnonymous()">
-                <a th:href="@{/auth/login}">Prijava</a>
-                <a th:href="@{/auth/register}">Registracija</a>
+            <!-- Izbor jezika -->
+            <span style="margin-right: 1rem">
+                <a th:href="@{/(lang=)}" th:text="#{lang.sr}">Srpski</a>
+                |
+                <a th:href="@{/(lang=en)}" th:text="#{lang.en}">English</a>
             </span>
 
-            <!-- Prijavljen korisnik -->
+            <span sec:authorize="isAnonymous()">
+                <a th:href="@{/auth/login}" th:text="#{nav.login}">Prijava</a>
+                <a th:href="@{/auth/register}" th:text="#{nav.register}">Registracija</a>
+            </span>
+
             <span sec:authorize="isAuthenticated()">
                 <a th:href="@{/profile}">
                     👤 <span sec:authentication="name"></span>
                 </a>
                 <form th:action="@{/auth/logout}" method="post" style="display:inline">
-                    <button type="submit">Odjavi se</button>
+                    <button type="submit" th:text="#{nav.logout}">Odjavi se</button>
                 </form>
             </span>
         </div>
     </nav>
 </header>
 
-<!-- ===== FOOTER FRAGMENT ===== -->
 <footer th:fragment="footer">
-    <p>© 2025 Fabcok - Sve o čokoladi 🍫</p>
+    <p th:text="#{footer.text}">© 2025 Fabcok</p>
 </footer>
-
 </body>
 </html>

@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{layout/base :: head('Akcije')}"></head>
+<head th:replace="~{layout/base :: head('Akcije')}" ></head>
 <body>
 <header th:replace="~{layout/base :: header}"></header>
 <main>
-    <h1>⚡ Upravljanje akcijama</h1>
+    <h1>⚡ Akcije</h1>
     <p style="color:#888">Promene se čuvaju automatski bez osvežavanja stranice (AJAX).</p>
 
     <div id="message" style="display:none; margin-bottom:1rem"></div>
@@ -12,9 +12,9 @@
     <table>
         <thead>
         <tr>
-            <th>Naziv</th>
-            <th>Cena</th>
-            <th>Trenutna akcija</th>
+            <th th:text="#{products.search.sortBy.name}"></th>
+            <th th:text="#{products.search.sortBy.price}"></th>
+            <th th:text="#{admin.products.discount}"></th>
             <th>Postavi akciju</th>
             <th>Ukloni akciju</th>
         </tr>
@@ -33,26 +33,20 @@
             </td>
             <td>
                 <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap">
-                    <input type="number"
-                           th:id="'discount-' + ${product.id}"
+                    <input type="number" th:id="'discount-' + ${product.id}"
                            placeholder="%" min="1" max="100"
                            style="width:70px; padding:0.3rem"/>
-                    <input type="datetime-local"
-                           th:id="'validUntil-' + ${product.id}"
+                    <input type="datetime-local" th:id="'validUntil-' + ${product.id}"
                            style="padding:0.3rem"/>
                     <button class="btn btn-primary btn-sm"
                             th:onclick="'setDiscount(' + ${product.id} + ')'"
-                            type="button">
-                        Postavi
-                    </button>
+                            type="button">Postavi</button>
                 </div>
             </td>
             <td>
                 <button class="btn btn-danger btn-sm"
                         th:onclick="'removeDiscount(' + ${product.id} + ')'"
-                        type="button">
-                    Ukloni
-                </button>
+                        type="button">Ukloni</button>
             </td>
         </tr>
         </tbody>
@@ -72,18 +66,14 @@
     function setDiscount(productId) {
         const discount = document.getElementById('discount-' + productId).value;
         const validUntil = document.getElementById('validUntil-' + productId).value;
-
         if (!discount || !validUntil) {
             showMessage('Unesite procenat i datum!', true);
             return;
         }
-
         const validUntilIso = new Date(validUntil).toISOString().slice(0, 19);
-
         fetch(`/admin/actions/${productId}/set`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/x-www-form-urlencoded',
-                'X-CSRF-TOKEN': document.cookie.match(/XSRF-TOKEN=([^;]+)/)?.[1] || '' },
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
             body: `discountPercent=${discount}&validUntil=${validUntilIso}`
         })
             .then(r => r.text())
@@ -100,10 +90,8 @@
 
     function removeDiscount(productId) {
         if (!confirm('Ukloniti akciju sa ovog proizvoda?')) return;
-
         fetch(`/admin/actions/${productId}/remove`, {
-            method: 'POST',
-            headers: { 'X-CSRF-TOKEN': document.cookie.match(/XSRF-TOKEN=([^;]+)/)?.[1] || '' }
+            method: 'POST'
         })
             .then(r => r.text())
             .then(result => {

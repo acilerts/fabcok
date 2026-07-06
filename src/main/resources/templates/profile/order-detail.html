@@ -1,27 +1,28 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{layout/base :: head('Detalji porudžbine')}"></head>
+<head th:replace="~{layout/base :: head(#{profile.orders.details})}"></head>
 <body>
 <header th:replace="~{layout/base :: header}"></header>
-
 <main>
-    <a th:href="@{/profile}" class="btn btn-secondary btn-sm">← Nazad na profil</a>
+    <a th:href="@{/profile}" class="btn btn-secondary btn-sm"
+       th:text="'← ' + #{profile.title}"></a>
 
-    <h1 style="margin-top: 1rem">Detalji porudžbine</h1>
-    <p><strong>Datum:</strong>
+    <h1 style="margin-top:1rem" th:text="#{profile.orders.details}"></h1>
+    <p><strong th:text="#{profile.orders.date}"></strong>:
         <span th:text="${#temporals.format(order.createdDateTime, 'dd.MM.yyyy HH:mm')}"></span>
     </p>
     <p th:if="${order.pointsUsed > 0}">
-        <strong>Iskorišćeno bodova:</strong> <span th:text="${order.pointsUsed}"></span>
+        <strong th:text="#{profile.orders.pointsUsed}"></strong>:
+        <span th:text="${order.pointsUsed}"></span>
     </p>
 
-    <table style="margin-top: 1rem">
+    <table style="margin-top:1rem">
         <thead>
         <tr>
-            <th>Proizvod</th>
-            <th>Jedinična cena</th>
-            <th>Količina</th>
-            <th>Ukupno</th>
+            <th th:text="#{cart.product}"></th>
+            <th th:text="#{cart.unitPrice}"></th>
+            <th th:text="#{cart.quantity}"></th>
+            <th th:text="#{cart.total}"></th>
         </tr>
         </thead>
         <tbody>
@@ -34,13 +35,12 @@
         </tbody>
         <tfoot>
         <tr>
-            <td colspan="3"><strong>Ukupna cena porudžbine:</strong></td>
+            <td colspan="3"><strong th:text="#{cart.grandTotal}"></strong></td>
             <td><strong th:text="${#numbers.formatDecimal(order.totalPrice, 1, 0)} + ' RSD'"></strong></td>
         </tr>
         </tfoot>
     </table>
 </main>
-
 <footer th:replace="~{layout/base :: footer}"></footer>
 </body>
 </html>

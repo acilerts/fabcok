@@ -1,60 +1,59 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{layout/base :: head('Izmena profila')}"></head>
+<head th:replace="~{layout/base :: head(#{profile.edit.title})}"></head>
 <body>
 <header th:replace="~{layout/base :: header}"></header>
 <main>
-    <h1>✏ Izmena profila</h1>
-
+    <h1 th:text="#{profile.edit.title}"></h1>
     <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
     <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
 
-    <div class="form-container" style="max-width: 600px">
-        <h2>Lični podaci</h2>
+    <div class="form-container" style="max-width:600px">
+        <h2 th:text="#{profile.edit.personalData}"></h2>
         <form th:action="@{/profile/edit}" method="post">
             <div class="form-group">
-                <label>Ime:</label>
+                <label th:text="#{auth.register.firstName}"></label>
                 <input type="text" name="firstName" th:value="${user.firstName}" required/>
             </div>
             <div class="form-group">
-                <label>Prezime:</label>
+                <label th:text="#{auth.register.lastName}"></label>
                 <input type="text" name="lastName" th:value="${user.lastName}" required/>
             </div>
             <div class="form-group">
-                <label>Email:</label>
+                <label th:text="#{auth.register.email}"></label>
                 <input type="email" name="email" th:value="${user.email}" required/>
             </div>
             <div class="form-group">
-                <label>Datum rođenja:</label>
+                <label th:text="#{auth.register.dateOfBirth}"></label>
                 <input type="date" name="dateOfBirth"
                        th:value="${#temporals.format(user.dateOfBirth, 'yyyy-MM-dd')}" required/>
             </div>
-            <button type="submit" class="btn btn-primary">Sačuvaj izmene</button>
+            <button type="submit" class="btn btn-primary" th:text="#{profile.edit.saveChanges}"></button>
         </form>
     </div>
 
-    <div class="form-container" style="max-width: 600px; margin-top: 1.5rem">
-        <h2>Promena lozinke</h2>
+    <div class="form-container" style="max-width:600px; margin-top:1.5rem">
+        <h2 th:text="#{profile.edit.changePassword}"></h2>
         <form th:action="@{/profile/change-password}" method="post">
             <div class="form-group">
-                <label>Trenutna lozinka:</label>
+                <label th:text="#{profile.edit.currentPassword}"></label>
                 <input type="password" name="currentPassword" required/>
             </div>
             <div class="form-group">
-                <label>Nova lozinka:</label>
+                <label th:text="#{profile.edit.newPassword}"></label>
                 <input type="password" name="newPassword" required/>
             </div>
             <div class="form-group">
-                <label>Potvrda nove lozinke:</label>
+                <label th:text="#{profile.edit.confirmPassword}"></label>
                 <input type="password" name="confirmPassword" required/>
             </div>
-            <button type="submit" class="btn btn-primary">Promeni lozinku</button>
+            <button type="submit" class="btn btn-primary" th:text="#{profile.edit.changePasswordBtn}"></button>
         </form>
     </div>
 
-    <a th:href="@{/profile}" class="btn btn-secondary" style="margin-top:1rem; display:inline-block">
-        ← Nazad na profil
-    </a>
+    <a th:href="@{/profile}" class="btn btn-secondary"
+       style="margin-top:1rem; display:inline-block"
+       th:text="'← ' + #{profile.title}"></a>
 </main>
 <footer th:replace="~{layout/base :: footer}"></footer>
 </body>

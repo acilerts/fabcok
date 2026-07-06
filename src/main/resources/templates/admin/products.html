@@ -1,17 +1,16 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{layout/base :: head('Upravljanje proizvodima')}"></head>
+<head th:replace="~{layout/base :: head(#{admin.products.title})}"></head>
 <body>
 <header th:replace="~{layout/base :: header}"></header>
 <main>
-    <h1>Upravljanje proizvodima</h1>
-
+    <h1 th:text="#{admin.products.title}"></h1>
     <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
     <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
 
-    <div style="margin-bottom: 1rem; display: flex; gap: 1rem; flex-wrap: wrap">
-        <a th:href="@{/admin/products/new}" class="btn btn-primary">+ Novi proizvod</a>
-        <a th:href="@{/admin/categories}" class="btn btn-secondary">Kategorije</a>
+    <div style="margin-bottom:1rem; display:flex; gap:1rem; flex-wrap:wrap">
+        <a th:href="@{/admin/products/new}" class="btn btn-primary" th:text="#{admin.products.new}"></a>
+        <a th:href="@{/admin/categories}" class="btn btn-secondary" th:text="#{nav.admin.products}"></a>
         <a th:href="@{/admin/factories}" class="btn btn-secondary">Fabrike</a>
         <a th:href="@{/admin/locations}" class="btn btn-secondary">Lokacije</a>
         <a th:href="@{/admin/actions}" class="btn btn-secondary">⚡ Akcije</a>
@@ -20,14 +19,14 @@
     <table>
         <thead>
         <tr>
-            <th>Oznaka</th>
-            <th>Naziv</th>
-            <th>Fabrika</th>
-            <th>Kategorija</th>
-            <th>Cena</th>
-            <th>Stanje</th>
-            <th>Akcija</th>
-            <th>Akcije</th>
+            <th th:text="#{admin.products.code}"></th>
+            <th th:text="#{products.search.sortBy.name}"></th>
+            <th th:text="#{products.search.factory}"></th>
+            <th th:text="#{products.search.category}"></th>
+            <th th:text="#{products.search.sortBy.price}"></th>
+            <th th:text="#{products.search.minQuantity}"></th>
+            <th th:text="#{admin.products.discount}"></th>
+            <th th:text="#{cart.actions}"></th>
         </tr>
         </thead>
         <tbody>
@@ -41,18 +40,17 @@
             <td>
                     <span th:if="${product.discountPercent != null}"
                           th:text="${product.discountPercent} + '%'"
-                          style="color: red; font-weight: bold"></span>
+                          style="color:red; font-weight:bold"></span>
                 <span th:unless="${product.discountPercent != null}">-</span>
             </td>
             <td>
                 <a th:href="@{/admin/products/{id}/edit(id=${product.id})}"
-                   class="btn btn-secondary btn-sm">✏ Izmeni</a>
+                   class="btn btn-secondary btn-sm" th:text="#{btn.edit}"></a>
                 <form th:action="@{/admin/products/{id}/delete(id=${product.id})}"
                       method="post" style="display:inline">
                     <button type="submit" class="btn btn-danger btn-sm"
-                            onclick="return confirm('Obrisati ovaj proizvod?')">
-                        🗑 Briši
-                    </button>
+                            th:text="#{btn.delete}"
+                            onclick="return confirm('Obrisati ovaj proizvod?')"></button>
                 </form>
             </td>
         </tr>

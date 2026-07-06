@@ -1,74 +1,50 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{layout/base :: head('Moj profil')}"></head>
+<head th:replace="~{layout/base :: head(#{profile.title})}"></head>
 <body>
 <header th:replace="~{layout/base :: header}"></header>
-
 <main>
-    <h1>👤 Moj profil</h1>
+    <h1 th:text="#{profile.title}"></h1>
 
     <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
     <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
 
-    <!-- Osnovni podaci -->
-    <div class="form-container" style="max-width: 600px">
-        <h2>Lični podaci</h2>
-        <p><strong>Korisničko ime:</strong> <span th:text="${user.username}"></span></p>
-        <p><strong>Ime i prezime:</strong>
-            <span th:text="${user.firstName} + ' ' + ${user.lastName}"></span>
-        </p>
-        <p><strong>Email:</strong> <span th:text="${user.email}"></span></p>
-        <p><strong>Datum rođenja:</strong>
-            <span th:text="${#temporals.format(user.dateOfBirth, 'dd.MM.yyyy')}"></span>
-        </p>
-        <a th:href="@{/profile/edit}" class="btn btn-secondary btn-sm">✏ Izmeni podatke</a>
+    <div class="form-container" style="max-width:600px">
+        <h2 th:text="#{profile.personalData}"></h2>
+        <p><strong th:text="#{profile.username}"></strong>: <span th:text="${user.username}"></span></p>
+        <p><strong th:text="#{profile.fullName}"></strong>:
+            <span th:text="${user.firstName} + ' ' + ${user.lastName}"></span></p>
+        <p><strong th:text="#{profile.email}"></strong>: <span th:text="${user.email}"></span></p>
+        <p><strong th:text="#{profile.dateOfBirth}"></strong>:
+            <span th:text="${#temporals.format(user.dateOfBirth, 'dd.MM.yyyy')}"></span></p>
+        <a th:href="@{/profile/edit}" class="btn btn-secondary btn-sm" th:text="#{profile.edit}"></a>
     </div>
 
-    <!-- Loyalty kartica -->
-    <div class="form-container" style="max-width: 600px; margin-top: 1.5rem">
-        <h2>💳 Loyalty kartica</h2>
-
-        <!-- Korisnik ima karticu -->
+    <div class="form-container" style="max-width:600px; margin-top:1.5rem">
+        <h2 th:text="#{loyalty.title}"></h2>
         <div th:if="${loyaltyCard != null}">
-            <p>Broj bodova: <strong th:text="${loyaltyCard.points}"></strong></p>
-            <p style="color: #888; font-size: 0.9rem">
-                Na svakih potrošenih 5000 RSD dobijate 1 bod. Svaki bod = 5% popusta.
-                Možete iskoristiti do 10 bodova po kupovini.
-            </p>
+            <p><span th:text="#{loyalty.points}"></span>: <strong th:text="${loyaltyCard.points}"></strong></p>
+            <p style="color:#888; font-size:0.9rem" th:text="#{loyalty.info}"></p>
         </div>
-
-        <!-- Korisnik ima pending zahtev -->
         <div th:if="${loyaltyCard == null and hasPendingRequest}">
-            <p class="alert alert-info">
-                Vaš zahtev za loyalty karticu je u obradi. Molimo sačekajte odobrenje.
-            </p>
+            <p class="alert alert-info" th:text="#{loyalty.pending}"></p>
         </div>
-
-        <!-- Korisnik nema karticu ni zahtev -->
         <div th:if="${loyaltyCard == null and !hasPendingRequest}">
-            <p>Nemate loyalty karticu. Pošaljite zahtev da biste dobili karticu
-                sa 5 uvodnih bodova!</p>
+            <p th:text="#{loyalty.noCard}"></p>
             <form th:action="@{/profile/loyalty-request}" method="post">
-                <button type="submit" class="btn btn-primary">
-                    Pošalji zahtev za loyalty karticu
-                </button>
+                <button type="submit" class="btn btn-primary" th:text="#{loyalty.request}"></button>
             </form>
         </div>
     </div>
 
-    <!-- Porudžbine -->
-    <h2 style="margin-top: 2rem">Moje porudžbine</h2>
-
-    <div th:if="${orders.isEmpty()}" class="alert alert-info">
-        Još uvek nemate porudžbina.
-    </div>
-
+    <h2 style="margin-top:2rem" th:text="#{profile.orders.title}"></h2>
+    <div th:if="${orders.isEmpty()}" class="alert alert-info" th:text="#{profile.orders.empty}"></div>
     <table th:unless="${orders.isEmpty()}">
         <thead>
         <tr>
-            <th>Datum</th>
-            <th>Ukupna cena</th>
-            <th>Iskorišćeno bodova</th>
+            <th th:text="#{profile.orders.date}"></th>
+            <th th:text="#{profile.orders.total}"></th>
+            <th th:text="#{profile.orders.pointsUsed}"></th>
             <th></th>
         </tr>
         </thead>
@@ -79,28 +55,23 @@
             <td th:text="${order.pointsUsed > 0 ? order.pointsUsed : '-'}"></td>
             <td>
                 <a th:href="@{/profile/orders/{id}(id=${order.id})}"
-                   class="btn btn-secondary btn-sm">Detalji</a>
+                   class="btn btn-secondary btn-sm" th:text="#{profile.orders.details}"></a>
             </td>
         </tr>
         </tbody>
     </table>
 
-    <!-- Lista želja -->
-    <h2 style="margin-top: 2rem">♡ Lista želja</h2>
-
-    <div th:if="${wishlistItems.isEmpty()}" class="alert alert-info">
-        Lista želja je prazna.
-    </div>
-
+    <h2 style="margin-top:2rem" th:text="#{profile.wishlist.title}"></h2>
+    <div th:if="${wishlistItems.isEmpty()}" class="alert alert-info" th:text="#{profile.wishlist.empty}"></div>
     <table th:unless="${wishlistItems.isEmpty()}">
         <thead>
         <tr>
-            <th>Proizvod</th>
-            <th>Fabrika</th>
-            <th>Kategorija</th>
-            <th>Cena</th>
-            <th>Dostupnost</th>
-            <th>Akcije</th>
+            <th th:text="#{cart.product}"></th>
+            <th th:text="#{products.search.factory}"></th>
+            <th th:text="#{products.search.category}"></th>
+            <th th:text="#{cart.unitPrice}"></th>
+            <th th:text="#{profile.wishlist.availability}"></th>
+            <th th:text="#{cart.actions}"></th>
         </tr>
         </thead>
         <tbody>
@@ -113,39 +84,39 @@
             <td th:text="${item.product.category.name}"></td>
             <td th:text="${#numbers.formatDecimal(item.product.price, 1, 0)} + ' RSD'"></td>
             <td>
-                <span th:if="${item.product.stockQuantity > 0}"
-                      style="color: green">Dostupno</span>
+                    <span th:if="${item.product.stockQuantity > 0}"
+                          th:text="#{profile.wishlist.available}" style="color:green"></span>
                 <span th:unless="${item.product.stockQuantity > 0}"
-                      style="color: red">Rasprodato</span>
+                      th:text="#{profile.wishlist.outOfStock}" style="color:red"></span>
             </td>
             <td>
-                <!-- Dodaj u korpu ako je dostupno -->
                 <form th:if="${item.product.stockQuantity > 0}"
-                      th:action="@{/cart/add}" method="post" style="display: inline">
+                      th:action="@{/cart/add}" method="post" style="display:inline">
                     <input type="hidden" name="productId" th:value="${item.product.id}"/>
                     <input type="hidden" name="quantity" value="1"/>
-                    <button type="submit" class="btn btn-primary btn-sm">🛒 Korpa</button>
+                    <button type="submit" class="btn btn-primary btn-sm" th:text="#{products.addToCart}"></button>
                 </form>
-
-                <!-- Ukloni iz liste želja -->
-                <form th:action="@{/wishlist/remove}" method="post" style="display: inline">
+                <form th:action="@{/wishlist/remove}" method="post" style="display:inline">
                     <input type="hidden" name="wishlistItemId" th:value="${item.id}"/>
-                    <button type="submit" class="btn btn-danger btn-sm">✗ Ukloni</button>
+                    <button type="submit" class="btn btn-danger btn-sm" th:text="#{btn.delete}"></button>
                 </form>
             </td>
         </tr>
         </tbody>
     </table>
 
-    <!-- Setovi -->
-    <h2 style="margin-top: 2rem">🍫 Moji setovi</h2>
+    <h2 style="margin-top:2rem" th:text="#{profile.sets.title}"></h2>
     <div th:if="${sets == null or sets.isEmpty()}" class="alert alert-info">
-        Još uvek nemate kreiranih setova.
-        <a th:href="@{/sets}">Napravite set čokolada!</a>
+        <span th:text="#{profile.sets.empty}"></span>
+        <a th:href="@{/sets}" th:text="#{profile.sets.create}"></a>
     </div>
     <table th:unless="${sets == null or sets.isEmpty()}">
         <thead>
-        <tr><th>Datum</th><th>Oblik</th><th>Cena</th></tr>
+        <tr>
+            <th th:text="#{profile.orders.date}"></th>
+            <th th:text="#{profile.sets.shape}"></th>
+            <th th:text="#{profile.orders.total}"></th>
+        </tr>
         </thead>
         <tbody>
         <tr th:each="set : ${sets}">
@@ -156,7 +127,6 @@
         </tbody>
     </table>
 </main>
-
 <footer th:replace="~{layout/base :: footer}"></footer>
 </body>
 </html>

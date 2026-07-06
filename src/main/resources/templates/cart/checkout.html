@@ -1,21 +1,19 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{layout/base :: head('Potvrda kupovine')}"></head>
+<head th:replace="~{layout/base :: head(#{checkout.title})}"></head>
 <body>
 <header th:replace="~{layout/base :: header}"></header>
-
 <main>
-    <h1>Potvrda kupovine</h1>
-
+    <h1 th:text="#{checkout.title}"></h1>
     <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
 
     <table>
         <thead>
         <tr>
-            <th>Proizvod</th>
-            <th>Jedinična cena</th>
-            <th>Količina</th>
-            <th>Ukupno</th>
+            <th th:text="#{cart.product}"></th>
+            <th th:text="#{cart.unitPrice}"></th>
+            <th th:text="#{cart.quantity}"></th>
+            <th th:text="#{cart.total}"></th>
         </tr>
         </thead>
         <tbody>
@@ -28,49 +26,41 @@
         </tbody>
         <tfoot>
         <tr>
-            <td colspan="3"><strong>Ukupno pre popusta:</strong></td>
+            <td colspan="3"><strong th:text="#{cart.grandTotal}"></strong></td>
             <td><strong th:text="${#numbers.formatDecimal(cartTotal, 1, 0)} + ' RSD'"></strong></td>
         </tr>
         </tfoot>
     </table>
 
-    <!-- Loyalty kartica -->
-    <div class="form-container" style="margin-top: 1.5rem; max-width: 600px">
-
+    <div class="form-container" style="margin-top:1.5rem; max-width:600px">
         <div th:if="${loyaltyCard != null}">
-            <h3>💳 Loyalty kartica</h3>
-            <p>Dostupno bodova: <strong th:text="${loyaltyCard.points}"></strong></p>
-            <p style="color: #888; font-size: 0.9rem">
-                Svaki bod nosi 5% popusta. Možete iskoristiti najviše 10 bodova po kupovini.
-            </p>
-
+            <h3 th:text="#{checkout.loyalty.title}"></h3>
+            <p><span th:text="#{checkout.loyalty.points}"></span>: <strong th:text="${loyaltyCard.points}"></strong></p>
+            <p style="color:#888; font-size:0.9rem" th:text="#{checkout.loyalty.info}"></p>
             <form th:action="@{/cart/checkout}" method="post">
                 <div class="form-group">
-                    <label>Broj bodova za korišćenje:</label>
+                    <label th:text="#{checkout.loyalty.use}"></label>
                     <input type="number" name="pointsToUse" value="0"
                            min="0" th:max="${loyaltyCard.points > 10 ? 10 : loyaltyCard.points}"/>
                 </div>
-                <button type="submit" class="btn btn-primary">✓ Potvrdi kupovinu</button>
+                <button type="submit" class="btn btn-primary" th:text="#{checkout.confirm}"></button>
             </form>
         </div>
-
         <div th:if="${loyaltyCard == null}">
-            <p>Nemate loyalty karticu.
-                <a th:href="@{/profile/loyalty-request}">Zatražite je ovde</a>
-                da biste ostvarili popust.
+            <p>
+                <span th:text="#{checkout.loyalty.noCard}"></span>
+                <a th:href="@{/profile/loyalty-request}" th:text="#{checkout.loyalty.request.link}"></a>
             </p>
             <form th:action="@{/cart/checkout}" method="post">
                 <input type="hidden" name="pointsToUse" value="0"/>
-                <button type="submit" class="btn btn-primary">✓ Potvrdi kupovinu</button>
+                <button type="submit" class="btn btn-primary" th:text="#{checkout.confirm}"></button>
             </form>
         </div>
     </div>
 
-    <a th:href="@{/cart}" class="btn btn-secondary" style="margin-top: 1rem; display: inline-block">
-        ← Nazad na korpu
-    </a>
+    <a th:href="@{/cart}" class="btn btn-secondary" style="margin-top:1rem; display:inline-block"
+       th:text="'← ' + #{cart.title}"></a>
 </main>
-
 <footer th:replace="~{layout/base :: footer}"></footer>
 </body>
 </html>
